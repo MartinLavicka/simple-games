@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#26292d">
+<title>Jednoduché hry</title>
+<link rel="icon" href="data:,">
+<style>
+body{margin:0;background:#26292d;color:#eceae2;font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:640px;margin:0 auto;padding:calc(32px + env(safe-area-inset-top)) 16px calc(32px + env(safe-area-inset-bottom))}
+h1{margin:0 0 24px;font-size:34px;line-height:1.15}
+ul{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.game{display:flex;gap:16px;align-items:center;padding:14px;border-radius:12px;text-decoration:none;color:#23262a;
+  background:linear-gradient(#dcdfe2,#bcc0c5);box-shadow:inset 0 1px 0 #fff,inset 0 -3px 0 rgba(0,0,0,.2)}
+a.game:active{background:#f3eddc}
+a.game:focus-visible{outline:3px solid #6bb98d;outline-offset:2px}
+div.game{background:#33373c;color:#a9aeb3;box-shadow:none}
+.icon{font-size:30px;width:52px;height:52px;flex:none;display:grid;place-items:center;border-radius:8px;background:#f3eddc;color:#23262a}
+b{display:block;font-size:19px}
+</style>
+</head>
+<body>
+<main>
+  <h1>Jednoduché hry</h1>
+  <ul id="list"></ul>
+  <noscript>Pro zobrazení her zapni JavaScript.</noscript>
+</main>
+<script src="games.js"></script>
+<script>
+for (const g of GAMES) {
+  const li = document.createElement("li"), box = document.createElement(g.url ? "a" : "div");
+  box.className = "game";
+  if (g.url) box.href = g.url;
+  const icon = document.createElement("span"), text = document.createElement("span"), name = document.createElement("b");
+  icon.className = "icon"; icon.textContent = g.icon; icon.setAttribute("aria-hidden", "true");
+  name.textContent = g.name; text.append(name, g.desc);
+  box.append(icon, text); li.append(box); document.getElementById("list").append(li);
+}
+</script>
+</body>
+</html>

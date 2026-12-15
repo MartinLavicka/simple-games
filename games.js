@@ -1,0 +1,7 @@
+// Seznam her na rozcestníku. Novou hru přidáš jedním záznamem.
+const GAMES = [
+  { name: "Hledání min", icon: "💣", url: "games/hledani-min/index.html",
+    desc: "Klasické miny v pěti obtížnostech, ovládání prstem i myší." },
+  { name: "Šachy", icon: "♞", url: "games/sachy/sachy.html",
+    desc: "Šachy se Stockfishem, který počítá přímo v telefonu." }
+];
