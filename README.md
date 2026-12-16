@@ -1,4 +1,4 @@
-# simple-games
+# [simple-games](https://martinlavicka.github.io/simple-games/)
 
 Jednoduché hry v prohlížeči. Bez instalace, bez závislostí a bez sestavování.
 
