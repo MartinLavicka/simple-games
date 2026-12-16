@@ -22,6 +22,7 @@ h1{font-size:1.1em;margin:0}
 .pc{position:relative;z-index:1;font-family:"Noto Sans Symbols 2","Segoe UI Symbol","DejaVu Sans",sans-serif}
 .pw{color:#fff;text-shadow:1px 1px 0 #000,-1px -1px 0 #000,1px -1px 0 #000,-1px 1px 0 #000,0 0 3px #000}
 .pb{color:#151515;text-shadow:0 0 2px rgba(255,255,255,.5)}
+.pc.up{display:inline-block;transform:rotate(180deg)}
 .cr,.cf{position:absolute;font-size:10px;font-weight:bold;opacity:.7;color:#333}
 .cr{left:2px;top:1px}.cf{right:3px;bottom:1px}
 #status{margin:8px 0 4px;font-weight:bold;min-height:1.3em;text-align:center;padding:0 8px}
@@ -398,7 +399,7 @@ function render(){
     if(s===lf||s===lt)c+=' last';if(s===selected)c+=' sel';if(s===ck)c+=' chk';
     const t=tg.find(m=>m.to===s);if(t)c+=(p||t.flag==='e')?' cap':' dot';
     d.className=c;
-    if(p)d.innerHTML=`<span class="pc ${colorOf(p)==='w'?'pw':'pb'}">${GLYPH[p.toLowerCase()]}\uFE0E</span>`;
+    if(p){const top=game.mode==='hot'&&colorOf(p)===(game.flipped?'w':'b');d.innerHTML=`<span class="pc ${colorOf(p)==='w'?'pw':'pb'}${top?' up':''}">${GLYPH[p.toLowerCase()]}\uFE0E</span>`;}
     if(i%8===0)d.insertAdjacentHTML('beforeend',`<span class="cr">${8-y}</span>`);
     if(i>=56)d.insertAdjacentHTML('beforeend',`<span class="cf">${FILES[x]}</span>`);
     d.addEventListener('click',()=>tap(s));B.appendChild(d);
