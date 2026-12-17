@@ -16,7 +16,7 @@ Otevři `index.html` v prohlížeči, nebo web na `https://UZIVATEL.github.io/si
 ## Zveřejnění na GitHub Pages
 
 1. Na GitHubu vytvoř veřejný repozitář `simple-games`.
-2. Rozbal ZIP a nahraj **obsah** složky `simple-games` (`index.html` musí být v kořeni). Skrytý soubor `.nojekyll` je dobré nahrát také.
+2. Nahraj **obsah** složky `simple-games` (`index.html` musí být v kořeni). Skrytý soubor `.nojekyll` už v repozitáři je — při nahrávání přes webové rozhraní GitHubu bývá skrytý, zkontroluj, že se nahrál taky.
 3. Settings → Pages → Source: *Deploy from a branch* → `main`, `/ (root)` → Save.
 4. Po chvíli bude web na výše uvedené adrese.
 
@@ -33,9 +33,9 @@ git push -u origin main
 
 ## Přidání další hry
 
-1. Vytvoř složku `games/nazev-hry/` se soubory `index.html` a `README.md`.
-2. Ve hře přidej odkaz zpět na `../../index.html`.
-3. Přidej záznam do `games.js` a řádek do tabulky výše.
+1. Vytvoř složku `games/nazev-hry/` s `README.md` a hrou jako jedním souborem. Jmenuj ji buď `index.html`, nebo pojmenovaně (třeba `sachy.html`) a přidej k ní malý `index.html`, který na ni přesměruje — ať funguje i adresa bez názvu souboru.
+2. Ve hře nech odkaz zpět na `../../index.html` a ikonu `<link rel="icon" href="../../favicon.svg" type="image/svg+xml">`.
+3. Přidej záznam do `games.js` (míř na hru, ne na redirect) a řádek do tabulky výše.
 4. Ukládáš-li do `localStorage`, používej vlastní předponu klíčů (např. `nazev-hry:`), protože hry sdílejí jedno úložiště.
 
 ## Licence
