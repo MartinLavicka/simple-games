@@ -1,0 +1,14 @@
+{
+  "name": "Sudoku",
+  "short_name": "Sudoku",
+  "description": "Sudoku v pěti obtížnostech, s poznámkami a nápovědou, která vysvětlí postup.",
+  "start_url": "./sudoku.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f6f4ec",
+  "theme_color": "#f6f4ec",
+  "icons": [
+    { "src": "../../favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}

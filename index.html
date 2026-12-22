@@ -7,6 +7,7 @@
 <meta name="theme-color" content="#26292d">
 <title>Jednoduché hry</title>
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.webmanifest">
 <style>
 body{margin:0;background:#26292d;color:#eceae2;font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 main{max-width:640px;margin:0 auto;padding:calc(32px + env(safe-area-inset-top)) 16px calc(32px + env(safe-area-inset-bottom))}
@@ -19,6 +20,14 @@ a.game:focus-visible{outline:3px solid #6bb98d;outline-offset:2px}
 div.game{background:#33373c;color:#a9aeb3;box-shadow:none}
 .icon{font-size:30px;width:52px;height:52px;flex:none;display:grid;place-items:center;border-radius:8px;background:#f3eddc;color:#23262a}
 b{display:block;font-size:19px}
+#inst{margin:22px 4px 0;font-size:14px;line-height:1.5;color:#a9aeb3}
+#inst b{display:inline;font-size:inherit}
+#inst button{display:block;margin:0 0 12px;font:inherit;font-size:15px;color:#23262a;
+  background:linear-gradient(#dcdfe2,#bcc0c5);border:0;border-radius:10px;padding:11px 16px;
+  box-shadow:inset 0 1px 0 #fff,inset 0 -3px 0 rgba(0,0,0,.2)}
+#inst button:focus-visible{outline:3px solid #6bb98d;outline-offset:2px}
+/* pravidlo s display: by jinak přebilo atribut hidden, tlačítko by se tvářilo pořád */
+#inst button[hidden]{display:none}
 </style>
 </head>
 <body>
@@ -26,6 +35,12 @@ b{display:block;font-size:19px}
   <h1>Jednoduché hry</h1>
   <ul id="list"></ul>
   <noscript>Pro zobrazení her zapni JavaScript.</noscript>
+  <p id="inst">
+    <button type="button" id="bInst" hidden>Uložit hry do telefonu</button>
+    Chceš-li hrát bez internetu, ulož si hry do telefonu — v Chrome to jde ve volbách přes
+    <b>Instalovat aplikaci</b>. První spuštění hry ještě potřebuje připojení, pak už ne.
+    Šachy si musí jednou stáhnout šachový engine, což je skoro 10 MB.
+  </p>
 </main>
 <script src="games.js"></script>
 <script>
@@ -38,6 +53,23 @@ for (const g of GAMES) {
   name.textContent = g.name; text.append(name, g.desc);
   box.append(icon, text); li.append(box); document.getElementById("list").append(li);
 }
+
+/* Service worker obstarává chod bez internetu. Přes file:// se registrovat nedá
+   a ani to nemá význam, proto ta podmínka. */
+if ("serviceWorker" in navigator && location.protocol.indexOf("http") === 0)
+  navigator.serviceWorker.register("sw.js");
+
+/* Chrome umí nabídnout instalaci sám — když na to přijde, ukážeme tlačítko. */
+let promptEv = null;
+addEventListener("beforeinstallprompt", e => {
+  e.preventDefault(); promptEv = e; document.getElementById("bInst").hidden = false;
+});
+addEventListener("appinstalled", () => { document.getElementById("inst").hidden = true; });
+document.getElementById("bInst").onclick = async () => {
+  if (!promptEv) return;
+  promptEv.prompt(); await promptEv.userChoice; promptEv = null;
+  document.getElementById("bInst").hidden = true;
+};
 </script>
 </body>
 </html>

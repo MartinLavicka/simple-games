@@ -1,4 +1,4 @@
-<!doctype html><html lang="cs"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Sudoku</title><link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<!doctype html><html lang="cs"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Sudoku</title><link rel="icon" href="../../favicon.svg" type="image/svg+xml"><link rel="manifest" href="sudoku.webmanifest">
 <style>
 :root{--bg:#f6f4ec;--ink:#2e3338;--line:#c9c9c2;--me:#287354;--sel:#a9cbe8;--area:#e4eef5;--same:#c6e2d3}
 *{box-sizing:border-box;margin:0;touch-action:manipulation}
@@ -135,4 +135,7 @@ if(k=='0'||k=='Backspace'||k=='Delete'){e.preventDefault();if(sel>=0)move(sel,0,
 const x=k.toLowerCase();
 if(x=='p')$('note').click();else if(x=='z')$('un').click();else if(x=='h')$('hint').click();else if(x=='n')$('new').click();else return;
 e.preventDefault()});
+/* Service worker: hra pak chodí i bez internetu. Přes file:// to nejde a ani
+   to nemá význam, proto ta podmínka. */
+if('serviceWorker' in navigator&&location.protocol.indexOf('http')==0)navigator.serviceWorker.register('../../sw.js');
 </script></html>

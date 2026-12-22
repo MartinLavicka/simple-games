@@ -6,6 +6,9 @@ Odkryj všechna políčka bez min. Číslo říká, kolik min sousedí s políč
 
 - `hledani-min.html` — celá hra.
 - `index.html` — jen přesměrování na `hledani-min.html`, aby fungovala i adresa `…/games/hledani-min/` bez názvu souboru.
+- `hledani-min.webmanifest` — název, ikona a barvy pro instalaci do telefonu.
+
+Po nainstalování a prvním spuštění hra běží i bez internetu. Postup instalace je v [README webu](../../README.md).
 
 Rozehraná hra i statistiky se ukládají pod předponu `hledani-min:v1:`. Tu neměň, hotové partie by zmizely.
 

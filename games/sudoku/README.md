@@ -6,6 +6,9 @@ Vyplň mřížku 9 × 9 tak, aby se číslice 1–9 objevila právě jednou v ka
 
 - `sudoku.html` — celá hra.
 - `index.html` — jen přesměrování na `sudoku.html`, aby fungovala i adresa `…/games/sudoku/` bez názvu souboru.
+- `sudoku.webmanifest` — název, ikona a barvy pro instalaci do telefonu.
+
+Po nainstalování a prvním spuštění hra běží i bez internetu. Postup instalace je v [README webu](../../README.md).
 
 Hra se ukládá pod předponu `sudoku:` — `sudoku:g` je rozehraná partie, `sudoku:o` nastavení, `sudoku:t` statistiky. Tu neměň, rozehrané sudoku i statistiky by zmizely.
 

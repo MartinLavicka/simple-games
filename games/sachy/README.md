@@ -6,7 +6,10 @@
 
 - `sachy.html` — celá hra včetně vestavěného enginu. Jediný soubor, který se mění.
 - `index.html` — jen přesměrování na `sachy.html`, aby fungovala i adresa `…/games/sachy/` bez názvu souboru.
+- `sachy.webmanifest` — název, ikona a barvy pro instalaci do telefonu.
 - `COPYING` — text GPLv3.
+
+Po nainstalování a prvním spuštění hra běží i bez internetu. Poprvé se ale musí stáhnout engine, téměř 10 MB. Postup instalace je v [README webu](../../README.md).
 
 Aktualizuješ-li hru, nahraď celý `sachy.html` a neměň jeho název. Nedělej ani varianty typu `sachy-new.html` — duplicate se pak jen špatně maže z gitu.
 

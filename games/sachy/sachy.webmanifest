@@ -1,0 +1,14 @@
+{
+  "name": "Šachy offline",
+  "short_name": "Šachy",
+  "description": "Šachy se Stockfishem, který počítá přímo v zařízení. Poprvé potřebuje internet, pak ne.",
+  "start_url": "./sachy.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#262421",
+  "theme_color": "#262421",
+  "icons": [
+    { "src": "../../favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}

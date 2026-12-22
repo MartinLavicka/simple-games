@@ -1,0 +1,33 @@
+{
+  "name": "Jednoduché hry",
+  "short_name": "Hry",
+  "description": "Hledání min, šachy a sudoku v prohlížeči. Po první návštěvě hratelné i bez internetu.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#26292d",
+  "theme_color": "#26292d",
+  "icons": [
+    { "src": "./favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ],
+  "shortcuts": [
+    {
+      "name": "Hledání min",
+      "short_name": "Miny",
+      "url": "./games/hledani-min/hledani-min.html",
+      "icons": [ { "src": "./favicon.svg", "sizes": "any", "type": "image/svg+xml" } ]
+    },
+    {
+      "name": "Šachy",
+      "short_name": "Šachy",
+      "url": "./games/sachy/sachy.html",
+      "icons": [ { "src": "./favicon.svg", "sizes": "any", "type": "image/svg+xml" } ]
+    },
+    {
+      "name": "Sudoku",
+      "short_name": "Sudoku",
+      "url": "./games/sudoku/sudoku.html",
+      "icons": [ { "src": "./favicon.svg", "sizes": "any", "type": "image/svg+xml" } ]
+    }
+  ]
+}

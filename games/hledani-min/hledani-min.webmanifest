@@ -1,0 +1,14 @@
+{
+  "name": "Hledání min",
+  "short_name": "Miny",
+  "description": "Klasické miny v pěti obtížnostech, ovládání prstem i myší.",
+  "start_url": "./hledani-min.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#26292d",
+  "theme_color": "#26292d",
+  "icons": [
+    { "src": "../../favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}

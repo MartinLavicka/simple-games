@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
 <title>Šachy offline</title>
 <link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link rel="manifest" href="sachy.webmanifest">
 <style>
 :root{--l:#eed9b5;--d:#b58863;--bg:#262421;--fg:#eee;--acc:#6a9b41}
 *{box-sizing:border-box}
@@ -522,6 +523,9 @@ $('bDiagRe').onclick=runDiag;
   await Engine.init(settings.engine);
   render();maybeAI();
 })();
+/* Service worker: hra pak chodí i bez internetu. Engine se stáhne při prvním
+   spuštění a dále už leží v cache. Přes file:// se registrovat nedá. */
+if('serviceWorker' in navigator&&location.protocol.indexOf('http')==0)navigator.serviceWorker.register('../../sw.js');
 </script>
 </body>
 </html>
