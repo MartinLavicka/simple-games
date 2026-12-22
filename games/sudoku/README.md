@@ -25,9 +25,26 @@ Generování tvrdších zadání chvíli trvá, hra v tu dobu drží nápis „P
 
 ## Ovládání
 
+### Myší a prstem
+
 - Klepni na políčko a pak na číslici dole. **Poznámky** přepínají režim tužky, **Zpět** maže poslední krok, **Smazat** vyprázdní políčko.
-- **Nápověda** číslo zadarmo nedoplní — nejdřív ukáže políčko a vysvětlí, proč do něj něco patří. Číslic si do ní pustíš sám, až z ní.
-- Myš a dotyk. Klávesové ovládání hra nemá.
+- **Nápověda** číslo zadarmo nedoplní — nejdřív ukáže políčko a vysvětlí, proč do něj něco patří. Číslici z ní pustíš sám, až z ní.
+
+### Klávesnicí
+
+Celou hru přehrajš i bez myši, jen musíš mít zavřený dialog — `Esc` ho zavře:
+
+| Klávesa | Co udělá |
+|---|---|
+| šipky | posun po mřížce (na ploše jsou, aniž bys kam klikl) |
+| `1`–`9` | zapiš číslici do vybraného políčka |
+| `0`, `Del`, `Backspace` | smaž vybrané políčko |
+| `P` | přepni režim poznámek |
+| `Z` | krok zpět |
+| `H` | nápověda |
+| `N` | nová hra |
+
+Mřížka je navíc focusovatelná (`Tab` z ní projde dál), takže ji najde i klávesnice bez myši. Přehled kláves najdeš i ve hře, dole v Nastavení.
 
 ## Vlastnosti
 
@@ -36,3 +53,4 @@ Generování tvrdších zadání chvíli trvá, hra v tu dobu drží nápis „P
 - Automatické promazávání poznámek a zvuky, obojí vypnoutelné v Nastavení.
 - Statistiky zvlášť za každou obtížnost: nejlepší a průměrný čas, plus celkový počet her a nápověd.
 - Rozehraná partie se po zavření karty vrátí. V Nastavení je i záloha a obnovení — obojí jako text, který si můžeš někam přepsat.
+- Hodiny se počítají z časových razítek, takže se partie ukládá po tahu a ne každou vteřinu. Při přepnutí do jiné karty nebo zavření stránky se čas uloží a dál neteče — změřený čas tedy odpovídá času, kdy jsi opravdu hrál.

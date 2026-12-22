@@ -21,9 +21,10 @@ button,select{font:inherit;color:inherit;background:#fff;border:1px solid var(--
 .home{flex:none;width:46px;display:flex;align-items:center;justify-content:center;text-decoration:none;color:inherit;background:#fff;border:1px solid var(--line);border-radius:8px;min-height:44px;font-size:24px}
 .home:active{background:var(--area)}
 .home:focus-visible{outline:3px solid var(--me);outline-offset:2px}
+#b:focus-visible{outline:3px solid var(--me);outline-offset:2px}
 </style>
 <div class="row"><a class="home" href="../../index.html" aria-label="Zpět na seznam her">‹</a><button id="new">Nová hra</button><button id="set">Nastavení</button><button id="st">Statistiky</button></div>
-<div id="info"></div><div id="b"></div>
+<div id="info"></div><div id="b" tabindex="0" aria-label="Mřížka sudoku. Políčko vyber šipkami, číslice 1 až 9 ho vyplní."></div>
 <div class="row" id="k"></div>
 <div class="row"><button id="note">Poznámky</button><button id="un">Zpět</button><button id="del">Smazat</button><button id="hint">Nápověda</button></div>
 <div id="d"><div></div></div>
@@ -60,9 +61,12 @@ var NAMES=['Velmi snadná','Snadná','Střední','Těžká','Velmi těžká'],$=
 var mem=true,load=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){mem=false}},store=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){mem=false}};
 var O=Object.assign({L:1,check:true,strict:false,same:true,auto:true,sound:false},load('sudoku:o'));
 var T=load('sudoku:t')||{played:0,done:0,hints:0,best:{},sum:{},cnt:{}};
-var S=null,sel=-1,notes=false,busy=false,ac;
+var S=null,sel=-1,notes=false,busy=false,ac,tRun=false,tSeg=0;
+/* Čas se počítá z razítek, ne přírůstkem: S.tms drží už započtené vteřiny,
+   běžící úsek se doměří až podle potřeby. Proto stačí uložit po tahu. */
+var bank=()=>{if(S&&tRun){S.tms=(S.tms||0)+Date.now()-tSeg;tSeg=Date.now();S.t=S.tms/1000|0}};
 var time=t=>(t/60|0)+':'+String(t%60).padStart(2,'0');
-var save=()=>{if(S)store('sudoku:g',S);store('sudoku:o',O);store('sudoku:t',T)};
+var save=()=>{if(S){bank();store('sudoku:g',S)}store('sudoku:o',O);store('sudoku:t',T)};
 var bad=i=>!!S.g[i]&&!S.p[i]&&(conflict(S.g,i)||O.strict&&S.g[i]!=S.s[i]);
 function beep(f){if(!O.sound)return;try{ac=ac||new AudioContext;const o=ac.createOscillator(),v=ac.createGain();o.frequency.value=f;v.gain.value=.05;o.connect(v).connect(ac.destination);o.start();o.stop(ac.currentTime+.1)}catch(e){}}
 function modal(html,btns){const d=$('d').firstChild;d.innerHTML=html;for(const [t,f] of btns){const b=document.createElement('button');b.textContent=t;b.onclick=()=>{$('d').style.display='none';f&&f()};d.append(b)}$('d').style.display='flex'}
@@ -74,10 +78,10 @@ c.className=k;c.innerHTML=g||(S&&S.n[i]?'<span class="n">'+[1,2,3,4,5,6,7,8,9].m
 [...$('k').children].forEach((b,j)=>{const left=S?9-S.g.filter((x,i)=>x==j+1&&!bad(i)).length:9;b.innerHTML=`${j+1}<small>${left>0?'zbývá '+left:'✓'}</small>`;b.className=left>0?'':'done'});
 $('note').className=notes?'on':''}
 function start(L){busy=true;S=null;sel=-1;O.L=L;draw();const step=()=>{const r=attempt(L);if(!r)return setTimeout(step);
-busy=false;S={L,p:r.p,s:r.s,g:r.p.slice(),n:Array(81).fill(0),x:Array(81).fill(0),h:[],t:0,err:0,hints:0,go:false,end:false};T.played++;save();draw()};setTimeout(step,30)}
+busy=false;S={L,p:r.p,s:r.s,g:r.p.slice(),n:Array(81).fill(0),x:Array(81).fill(0),h:[],t:0,tms:0,err:0,hints:0,go:false,end:false};tRun=false;tSeg=Date.now();T.played++;save();draw()};setTimeout(step,30)}
 function move(i,d,note){if(!S||S.end||i<0||!play(S,i,d,note,O.auto))return;S.go=true;
 if(d&&!note){if(bad(i)){S.err++;beep(180)}else beep(660)}if(S.h.length>300)S.h.shift();
-if(won(S.g,S.s)){S.end=true;T.done++;const L=S.L;T.best[L]=Math.min(T.best[L]??1e9,S.t);T.sum[L]=(T.sum[L]||0)+S.t;T.cnt[L]=(T.cnt[L]||0)+1;
+if(won(S.g,S.s)){S.end=true;bank();T.done++;const L=S.L;T.best[L]=Math.min(T.best[L]??1e9,S.t);T.sum[L]=(T.sum[L]||0)+S.t;T.cnt[L]=(T.cnt[L]||0)+1;
 modal(`<h2>Výborně! Sudoku máš vyřešené!</h2>Čas: ${time(S.t)}<br>Obtížnost: ${NAMES[L-1]}<br>Chyby: ${S.err}<br>Nápovědy: ${S.hints}`,[['Nová hra',choose],['Zavřít']])}
 else if(!S.g.includes(0))modal('Všechno je vyplněné, ale někde je chyba. Zkus ji najít a opravit.',[['Opravit']]);
 save();draw()}
@@ -97,12 +101,38 @@ if(i<0){i=-1;C.forEach((c,j)=>{if(c.length&&(i<0||c.length<C[i].length))i=j});wh
 if(i<0)return;sel=i;used();draw();
 modal(why,[['Zkusím to'],['Ukaž možná čísla',()=>modal('Možná čísla: <b>'+C[i].join(', ')+'</b>',[['Zkusím to']])],['Doplň správné číslo',()=>{move(i,S.s[i],false);S.x[i]=1;save();draw()}]])};
 $('set').onclick=()=>{const L=[['check','Kontrola chyb'],['strict','Přísná kontrola podle řešení (volitelná)'],['same','Zvýraznit stejná čísla'],['auto','Mazat poznámky automaticky'],['sound','Zvuky']];
-modal('<h3>Nastavení</h3>'+L.map(([k,n])=>`<label style="display:block;padding:8px 0"><input type="checkbox" data-k="${k}" ${O[k]?'checked':''}> ${n}</label>`).join('')+(mem?'':'<p>Prohlížeč neukládá data. Použij zálohu.</p>'),
+modal('<h3>Nastavení</h3>'+L.map(([k,n])=>`<label style="display:block;padding:8px 0"><input type="checkbox" data-k="${k}" ${O[k]?'checked':''}> ${n}</label>`).join('')+'<p style="font-size:14px;opacity:.75">Klávesy: šipky políčko, 1–9 číslice, 0 smaže, P poznámky, Z zpět, H nápověda, N nová hra.</p>'+(mem?'':'<p>Prohlížeč neukládá data. Použij zálohu.</p>'),
 [['Hotovo',()=>{save();draw()}],['Záloha hry',()=>{modal('Zkopíruj tento text a ulož ho do poznámek:<textarea readonly></textarea>',[['Zavřít']]);$('d').querySelector('textarea').value=JSON.stringify(S)}],
 ['Obnovit ze zálohy',()=>{modal('Vlož text zálohy:<textarea></textarea>',[['Obnovit',()=>{try{const q=JSON.parse($('d').querySelector('textarea').value);if(q.g.length!=81||q.s.length!=81||!NAMES[q.L-1])throw 0;S=q;sel=-1;save();draw()}catch(e){modal('Tento text není platná záloha.',[['Zavřít']])}}],['Zrušit']])}]]);
 $('d').querySelectorAll('input').forEach(x=>x.onchange=()=>{O[x.dataset.k]=x.checked;save()})};
 $('st').onclick=()=>modal(`<h3>Statistiky</h3>Odehrané hry: ${T.played}<br>Dokončené: ${T.done}<br>Použité nápovědy: ${T.hints}<br>`+NAMES.map((n,j)=>`${n}: ${T.cnt[j+1]?'nejlepší '+time(T.best[j+1])+', průměr '+time(Math.round(T.sum[j+1]/T.cnt[j+1])):'zatím nic'}`).join('<br>'),[['Zavřít']]);
-setInterval(()=>{if(S&&S.go&&!S.end&&!document.hidden&&$('d').style.display!='flex'){S.t++;info();store('sudoku:g',S)}},1000);
-var old=load('sudoku:g');draw();
+/* Hodiny: obrazovka se obnovuje každou půl sekundu, do úložiště se sahá po tahu,
+   při přepnutí na jinou kartu a při odchodu ze stránky. */
+function tick(){if(!S)return;
+const want=S.go&&!S.end&&!document.hidden&&$('d').style.display!='flex';
+if(want&&!tRun){tRun=true;tSeg=Date.now()}else if(!want&&tRun){bank();tRun=false}
+S.t=((S.tms||0)+(tRun?Date.now()-tSeg:0))/1000|0;info()}
+setInterval(tick,500);
+var park=()=>{if(S&&S.go&&!S.end){bank();store('sudoku:g',S)}};
+document.addEventListener('visibilitychange',()=>{if(document.hidden)park();tick()});
+addEventListener('pagehide',park);
+var old=load('sudoku:g');if(old)old.tms=old.tms||(old.t||0)*1000;draw();
 old&&!old.end?modal('Máš rozehrané Sudoku.',[['Pokračovat',()=>{S=old;draw()}],['Nová hra',choose]]):choose();
+/* Klávesnice: šipky pohyb, 1–9 číslice, 0 nebo Del smaž, P poznámky, Z zpět,
+   H nápověda, N nová hra, Esc zavře dialog. Do textového pole a v otevřeném
+   dialogu se zásahy nepouští, aby šlo psát a procházet tlačítka tabulátorem. */
+document.addEventListener('keydown',e=>{
+if(e.ctrlKey||e.metaKey||e.altKey)return;
+const t=e.target,tag=t&&t.tagName;if(tag=='INPUT'||tag=='TEXTAREA'||tag=='SELECT')return;
+if($('d').style.display=='flex'){if(e.key=='Escape'){$('d').style.display='none';tick();if(!S&&!busy)choose()}return}
+if(!S||busy)return;const k=e.key;let r,c;
+if(k.indexOf('Arrow')==0){e.preventDefault();
+if(sel<0)sel=40;else{r=sel/9|0;c=sel%9;
+if(k=='ArrowUp'&&r>0)r--;else if(k=='ArrowDown'&&r<8)r++;else if(k=='ArrowLeft'&&c>0)c--;else if(k=='ArrowRight'&&c<8)c++;sel=r*9+c}
+draw();return}
+if(k>='1'&&k<='9'){e.preventDefault();move(sel,+k,notes);return}
+if(k=='0'||k=='Backspace'||k=='Delete'){e.preventDefault();if(sel>=0)move(sel,0,false);return}
+const x=k.toLowerCase();
+if(x=='p')$('note').click();else if(x=='z')$('un').click();else if(x=='h')$('hint').click();else if(x=='n')$('new').click();else return;
+e.preventDefault()});
 </script></html>
