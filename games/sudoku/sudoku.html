@@ -1,0 +1,108 @@
+<!doctype html><html lang="cs"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Sudoku</title><link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<style>
+:root{--bg:#f6f4ec;--ink:#2e3338;--line:#c9c9c2;--me:#287354;--sel:#a9cbe8;--area:#e4eef5;--same:#c6e2d3}
+*{box-sizing:border-box;margin:0;touch-action:manipulation}
+body{background:var(--bg);color:var(--ink);font-family:system-ui,sans-serif;max-width:430px;margin:auto;padding:8px;user-select:none}
+button,select{font:inherit;color:inherit;background:#fff;border:1px solid var(--line);border-radius:8px;min-height:44px;padding:4px 8px}
+.row{display:flex;gap:5px;margin-top:7px}.row>*{flex:1}
+#info{display:flex;justify-content:space-between;font-size:14px;margin:8px 2px}
+#b{display:grid;grid-template-columns:repeat(9,1fr);border:2px solid var(--ink);width:min(100%,calc(100vh - 270px));min-width:288px;margin:auto;aspect-ratio:1;grid-template-rows:repeat(9,1fr);background:#fff}
+.c{border:solid var(--line);border-width:0 1px 1px 0;display:flex;align-items:center;justify-content:center;font-size:clamp(20px,6.5vw,28px);color:var(--me);min-width:0;min-height:0;position:relative}
+.c:nth-child(3n){border-right:2px solid var(--ink)}.c:nth-child(9n){border-right:0}
+.c:nth-child(n+19):nth-child(-n+27),.c:nth-child(n+46):nth-child(-n+54){border-bottom:2px solid var(--ink)}
+.f{color:var(--ink);font-weight:700}.a{background:var(--area)}.m{background:var(--same)}.s{background:var(--sel)}.e{color:#b3261e;background:#fbe0dd;text-decoration:underline}
+.h::after{content:"💡";position:absolute;top:0;right:0;font-size:9px}
+.n{display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);width:100%;height:100%;font-size:10px;line-height:1;text-align:center;align-items:center;color:#555}
+#k button{padding:2px 0;font-size:24px;min-width:0}#k small{display:block;font-size:10px}#k .done{opacity:.35}
+.on{background:var(--me);color:#fff}
+#d{position:fixed;inset:0;background:#0007;display:none;align-items:center;justify-content:center;padding:16px}
+#d>div{background:var(--bg);border-radius:12px;padding:16px;width:100%;max-width:360px;max-height:90vh;overflow:auto;line-height:1.5}
+#d button,#d select{width:100%;margin-top:8px}textarea{width:100%;height:80px}
+.home{flex:none;width:46px;display:flex;align-items:center;justify-content:center;text-decoration:none;color:inherit;background:#fff;border:1px solid var(--line);border-radius:8px;min-height:44px;font-size:24px}
+.home:active{background:var(--area)}
+.home:focus-visible{outline:3px solid var(--me);outline-offset:2px}
+</style>
+<div class="row"><a class="home" href="../../index.html" aria-label="Zpět na seznam her">‹</a><button id="new">Nová hra</button><button id="set">Nastavení</button><button id="st">Statistiky</button></div>
+<div id="info"></div><div id="b"></div>
+<div class="row" id="k"></div>
+<div class="row"><button id="note">Poznámky</button><button id="un">Zpět</button><button id="del">Smazat</button><button id="hint">Nápověda</button></div>
+<div id="d"><div></div></div>
+<script>
+var U=[],P=[];
+for(let i=0;i<9;i++){const r=[],c=[],b=[];for(let j=0;j<9;j++){r.push(i*9+j);c.push(j*9+i);b.push((i/3|0)*27+(i%3)*3+(j/3|0)*9+j%3)}U.push(b,r,c)}
+for(let i=0;i<81;i++)P[i]=[...new Set(U.filter(u=>u.includes(i)).flat())].filter(j=>j!=i);
+var bit=m=>{let a=[];for(let d=1;d<10;d++)if(m>>d&1)a.push(d);return a};
+var mask=(g,i)=>{let m=1022;for(const j of P[i])m&=~(1<<g[j]);return m};
+var shuf=a=>{for(let i=a.length;i>1;){const j=Math.random()*i--|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+function solve(g,lim=2,rnd){let n=0,sol;(function go(){let k=-1,best;for(let i=0;i<81;i++)if(!g[i]){const c=bit(mask(g,i));if(k<0||c.length<best.length){k=i;best=c;if(c.length<2)break}}
+if(k<0){n++;sol=g.slice();return}for(const d of rnd?shuf(best):best){g[k]=d;go();g[k]=0;if(n>=lim)return}})();return{n,sol}}
+/* 1: jedina pozice ve ctverci, 2: dalsi jedinci, 3: uzamceni kandidati, 4: dvojice, 5: nad to */
+function rate(p){const g=p.slice(),C=g.map((v,i)=>v?0:mask(g,i));let lv=1;
+var put=(i,d)=>{g[i]=d;C[i]=0;for(const j of P[i])C[j]&=~(1<<d)};
+var hidden=us=>{for(const u of us)for(let d=1;d<10;d++){const w=u.filter(i=>C[i]>>d&1);if(w.length==1){put(w[0],d);return 1}}};
+var drop=(cells,m)=>{let x=0;for(const i of cells)if(C[i]&m){C[i]&=~m;x=1}return x};
+var locked=()=>{for(const a of U)for(let d=1;d<10;d++){const w=a.filter(i=>C[i]>>d&1);if(w.length<2)continue;for(const b of U)if(a!=b&&w.every(i=>b.includes(i))&&drop(b.filter(i=>!w.includes(i)),1<<d))return 1}};
+var pairs=()=>{for(const u of U){const e=u.filter(i=>C[i]);for(const a of e)for(const b of e)if(a<b&&C[a]==C[b]&&bit(C[a]).length==2&&drop(e.filter(i=>i!=a&&i!=b),C[a]))return 1;
+for(let x=1;x<10;x++)for(let y=x+1;y<10;y++){const m=1<<x|1<<y,X=e.filter(i=>C[i]>>x&1),Y=e.filter(i=>C[i]>>y&1);if(X.length==2&&Y.length==2&&X[0]==Y[0]&&X[1]==Y[1]&&drop(X,1022&~m))return 1}}};
+var boxes=U.filter((_,i)=>i%3==0);
+while(g.includes(0)){if(hidden(boxes))continue;const s=C.findIndex(m=>m&&bit(m).length==1);
+if(hidden(U)){lv=Math.max(lv,2)}else if(s>=0){put(s,bit(C[s])[0]);lv=Math.max(lv,2)}else if(locked())lv=Math.max(lv,3);else if(pairs())lv=Math.max(lv,4);else return 5}return lv}
+var BL=[[30,35],[36,42],[43,54],[46,56],[50,60]];
+function attempt(L){const s=solve(Array(81).fill(0),1,1).sol,g=s.slice();const goal=BL[L-1][0]+(L<3?Math.random()*6|0:BL[L-1][1]-BL[L-1][0]);let e=0;
+for(const i of shuf([...Array(81).keys()])){if(e>=goal)break;const v=g[i];g[i]=0;if(solve(g).n!=1||rate(g)>L)g[i]=v;else e++}
+return e>=BL[L-1][0]&&rate(g)==L?{p:g,s}:null}
+var conflict=(g,i)=>!!g[i]&&P[i].some(j=>g[j]==g[i]);
+var won=(g,s)=>g.every((v,i)=>v==s[i]);
+function play(S,i,d,note,auto){if(S.p[i])return false;S.h.push([S.g.slice(),S.n.slice(),S.x.slice()]);
+if(note&&d){if(S.g[i]){S.h.pop();return false}S.n[i]^=1<<d}else{S.g[i]=d;S.n[i]=0;S.x[i]=0;if(d&&auto&&d==S.s[i])for(const j of P[i])S.n[j]&=~(1<<d)}return true}
+function undo(S){const q=S.h.pop();if(q)[S.g,S.n,S.x]=q}
+var NAMES=['Velmi snadná','Snadná','Střední','Těžká','Velmi těžká'],$=id=>document.getElementById(id);
+var mem=true,load=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){mem=false}},store=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){mem=false}};
+var O=Object.assign({L:1,check:true,strict:false,same:true,auto:true,sound:false},load('sudoku:o'));
+var T=load('sudoku:t')||{played:0,done:0,hints:0,best:{},sum:{},cnt:{}};
+var S=null,sel=-1,notes=false,busy=false,ac;
+var time=t=>(t/60|0)+':'+String(t%60).padStart(2,'0');
+var save=()=>{if(S)store('sudoku:g',S);store('sudoku:o',O);store('sudoku:t',T)};
+var bad=i=>!!S.g[i]&&!S.p[i]&&(conflict(S.g,i)||O.strict&&S.g[i]!=S.s[i]);
+function beep(f){if(!O.sound)return;try{ac=ac||new AudioContext;const o=ac.createOscillator(),v=ac.createGain();o.frequency.value=f;v.gain.value=.05;o.connect(v).connect(ac.destination);o.start();o.stop(ac.currentTime+.1)}catch(e){}}
+function modal(html,btns){const d=$('d').firstChild;d.innerHTML=html;for(const [t,f] of btns){const b=document.createElement('button');b.textContent=t;b.onclick=()=>{$('d').style.display='none';f&&f()};d.append(b)}$('d').style.display='flex'}
+function info(){$('info').innerHTML=busy?'Připravuji zadání…':S?`<span>${NAMES[S.L-1]}</span><span>Čas ${time(S.t)}</span><span>Chyby: ${S.err}</span>`:''}
+function draw(){info();const v=S&&sel>=0?S.g[sel]:0;
+[...$('b').children].forEach((c,i)=>{const g=S?S.g[i]:0;let k='c';
+if(S){if(S.p[i])k+=' f';if(S.x[i])k+=' h';if(sel>=0&&P[sel].includes(i))k+=' a';if(O.same&&v&&g==v)k+=' m';if(i==sel)k+=' s';if(O.check&&bad(i))k+=' e'}
+c.className=k;c.innerHTML=g||(S&&S.n[i]?'<span class="n">'+[1,2,3,4,5,6,7,8,9].map(d=>`<i>${S.n[i]>>d&1?d:''}</i>`).join('')+'</span>':'')});
+[...$('k').children].forEach((b,j)=>{const left=S?9-S.g.filter((x,i)=>x==j+1&&!bad(i)).length:9;b.innerHTML=`${j+1}<small>${left>0?'zbývá '+left:'✓'}</small>`;b.className=left>0?'':'done'});
+$('note').className=notes?'on':''}
+function start(L){busy=true;S=null;sel=-1;O.L=L;draw();const step=()=>{const r=attempt(L);if(!r)return setTimeout(step);
+busy=false;S={L,p:r.p,s:r.s,g:r.p.slice(),n:Array(81).fill(0),x:Array(81).fill(0),h:[],t:0,err:0,hints:0,go:false,end:false};T.played++;save();draw()};setTimeout(step,30)}
+function move(i,d,note){if(!S||S.end||i<0||!play(S,i,d,note,O.auto))return;S.go=true;
+if(d&&!note){if(bad(i)){S.err++;beep(180)}else beep(660)}if(S.h.length>300)S.h.shift();
+if(won(S.g,S.s)){S.end=true;T.done++;const L=S.L;T.best[L]=Math.min(T.best[L]??1e9,S.t);T.sum[L]=(T.sum[L]||0)+S.t;T.cnt[L]=(T.cnt[L]||0)+1;
+modal(`<h2>Výborně! Sudoku máš vyřešené!</h2>Čas: ${time(S.t)}<br>Obtížnost: ${NAMES[L-1]}<br>Chyby: ${S.err}<br>Nápovědy: ${S.hints}`,[['Nová hra',choose],['Zavřít']])}
+else if(!S.g.includes(0))modal('Všechno je vyplněné, ale někde je chyba. Zkus ji najít a opravit.',[['Opravit']]);
+save();draw()}
+function choose(){modal('<h3>Vyber obtížnost</h3>',[...NAMES.map((n,j)=>[n,()=>start(j+1)]),['Zrušit']])}
+$('new').onclick=()=>{if(busy)return;S&&S.go&&!S.end?modal('Opravdu chceš ukončit aktuální Sudoku a začít nové?',[['Zrušit'],['Nová hra',choose]]):choose()};
+for(let i=0;i<81;i++){const c=document.createElement('div');c.onclick=()=>{sel=i;draw()};$('b').append(c)}
+for(let d=1;d<10;d++){const b=document.createElement('button');b.onclick=()=>move(sel,d,notes);$('k').append(b)}
+$('note').onclick=()=>{notes=!notes;draw()};
+$('del').onclick=()=>{if(S&&sel>=0&&(S.g[sel]||S.n[sel]))move(sel,0,false)};
+$('un').onclick=()=>{if(S&&!S.end){undo(S);save();draw()}};
+function used(){S.hints++;T.hints++;S.go=true;save()}
+$('hint').onclick=()=>{if(!S||S.end)return;const wrong=S.g.findIndex((v,i)=>v&&v!=S.s[i]);
+if(wrong>=0){sel=wrong;draw();return modal('Ve zvýrazněném políčku je číslo, které tam nepatří.',[['Opravím to']])}
+const C=S.g.map((v,i)=>v?[]:bit(mask(S.g,i)));let i=C.findIndex(c=>c.length==1),why='Tady může být jen jedno číslo. Podívej se na řádek, sloupec a čtverec.';
+if(i<0)for(const u of U){for(let d=1;d<10&&i<0;d++){const w=u.filter(j=>C[j].includes(d));if(w.length==1){i=w[0];why=`Ve zvýrazněné oblasti má číslo ${d} jen jedno místo.`}}if(i>=0)break}
+if(i<0){i=-1;C.forEach((c,j)=>{if(c.length&&(i<0||c.length<C[i].length))i=j});why='Začni tady, má nejméně možností.'}
+if(i<0)return;sel=i;used();draw();
+modal(why,[['Zkusím to'],['Ukaž možná čísla',()=>modal('Možná čísla: <b>'+C[i].join(', ')+'</b>',[['Zkusím to']])],['Doplň správné číslo',()=>{move(i,S.s[i],false);S.x[i]=1;save();draw()}]])};
+$('set').onclick=()=>{const L=[['check','Kontrola chyb'],['strict','Přísná kontrola podle řešení (volitelná)'],['same','Zvýraznit stejná čísla'],['auto','Mazat poznámky automaticky'],['sound','Zvuky']];
+modal('<h3>Nastavení</h3>'+L.map(([k,n])=>`<label style="display:block;padding:8px 0"><input type="checkbox" data-k="${k}" ${O[k]?'checked':''}> ${n}</label>`).join('')+(mem?'':'<p>Prohlížeč neukládá data. Použij zálohu.</p>'),
+[['Hotovo',()=>{save();draw()}],['Záloha hry',()=>{modal('Zkopíruj tento text a ulož ho do poznámek:<textarea readonly></textarea>',[['Zavřít']]);$('d').querySelector('textarea').value=JSON.stringify(S)}],
+['Obnovit ze zálohy',()=>{modal('Vlož text zálohy:<textarea></textarea>',[['Obnovit',()=>{try{const q=JSON.parse($('d').querySelector('textarea').value);if(q.g.length!=81||q.s.length!=81||!NAMES[q.L-1])throw 0;S=q;sel=-1;save();draw()}catch(e){modal('Tento text není platná záloha.',[['Zavřít']])}}],['Zrušit']])}]]);
+$('d').querySelectorAll('input').forEach(x=>x.onchange=()=>{O[x.dataset.k]=x.checked;save()})};
+$('st').onclick=()=>modal(`<h3>Statistiky</h3>Odehrané hry: ${T.played}<br>Dokončené: ${T.done}<br>Použité nápovědy: ${T.hints}<br>`+NAMES.map((n,j)=>`${n}: ${T.cnt[j+1]?'nejlepší '+time(T.best[j+1])+', průměr '+time(Math.round(T.sum[j+1]/T.cnt[j+1])):'zatím nic'}`).join('<br>'),[['Zavřít']]);
+setInterval(()=>{if(S&&S.go&&!S.end&&!document.hidden&&$('d').style.display!='flex'){S.t++;info();store('sudoku:g',S)}},1000);
+var old=load('sudoku:g');draw();
+old&&!old.end?modal('Máš rozehrané Sudoku.',[['Pokračovat',()=>{S=old;draw()}],['Nová hra',choose]]):choose();
+</script></html>

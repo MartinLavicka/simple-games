@@ -8,6 +8,7 @@ Jednoduché hry v prohlížeči. Bez instalace, bez závislostí a bez sestavov�
 |---|---|---|
 | [Hledání min](games/hledani-min/README.md) | Klasické miny, 5 obtížností | hotovo |
 | [Šachy](games/sachy/README.md) | Hra proti Stockfishi | hotovo |
+| [Sudoku](games/sudoku/README.md) | Pět obtížností, generátor hlídá jedinečné řešení | hotovo |
 
 ## Spuštění
 
