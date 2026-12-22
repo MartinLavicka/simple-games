@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#26292d">
+<meta name="color-scheme" content="dark">
+<title>Hledání min</title>
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<style>
+:root{
+  --bg:#26292d; --panel:#33373c; --line:#1b1d20;
+  --cream:#f3eddc; --text:#eceae2; --muted:#a9aeb3;
+  --green:#6bb98d; --green-d:#2f7a54; --red:#e4574d;
+  --cs:36px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--text);overflow:hidden;overscroll-behavior:none;
+  font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  -webkit-text-size-adjust:100%;touch-action:manipulation}
+button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:3px solid var(--green);outline-offset:2px}
+#board:focus{outline:none}
+.ico{display:inline-flex;width:20px;height:20px;flex:none}
+.ico svg{width:100%;height:100%}
+
+#app{height:100vh;height:100dvh;max-width:900px;margin:0 auto;display:flex;flex-direction:column;
+  padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left)}
+.top{display:flex;gap:8px;padding:10px 10px 6px}
+.chip{flex:1;min-width:0;min-height:48px;display:flex;align-items:center;justify-content:space-between;gap:8px;
+  background:var(--panel);border-radius:12px;padding:6px 12px;text-align:left}
+.chip-text{display:flex;flex-direction:column;min-width:0}
+.chip b{font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chip small{font-size:12px;color:var(--muted)}
+.chip .ico{color:var(--muted);width:22px;height:22px}
+.btn-new{min-height:48px;padding:0 18px;border-radius:12px;background:var(--cream);color:#26292d;font-weight:700;font-size:16px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:0 10px}
+.stat{background:var(--panel);border-radius:12px;padding:6px 10px;display:flex;flex-direction:column;gap:2px}
+.cap{font-size:11px;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+.val{display:flex;align-items:center;gap:6px;font-size:22px;font-weight:700;font-variant-numeric:tabular-nums}
+.val .ico{width:18px;height:18px;color:var(--muted)}
+.hint{min-height:34px;display:flex;align-items:center;justify-content:center;text-align:center;padding:4px 12px;font-size:14px;color:var(--muted)}
+.hint.win{color:var(--green);font-weight:700}
+.hint.lose{color:#f08a82;font-weight:700}
+
+#boardWrap{flex:1;min-height:0;overflow:auto;display:flex;padding:4px 8px 8px;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+#board{margin:auto;flex:none;display:grid;gap:2px;padding:6px;background:var(--line);border-radius:10px;
+  grid-template-columns:repeat(var(--cols),var(--cs));grid-auto-rows:var(--cs);user-select:none;-webkit-user-select:none;
+  -webkit-touch-callout:none}
+.cell{width:var(--cs);height:var(--cs);border-radius:max(3px,calc(var(--cs)*.14));display:flex;align-items:center;justify-content:center;
+  font-weight:800;font-size:calc(var(--cs)*.58);line-height:1;position:relative;overflow:hidden}
+.cell svg{width:64%;height:64%;pointer-events:none}
+.cell.hid{background:linear-gradient(#dcdfe2,#bcc0c5);box-shadow:inset 0 1px 0 rgba(255,255,255,.75),inset 0 -2px 0 rgba(0,0,0,.2)}
+.cell.open{background:var(--cream);box-shadow:inset 0 1px 2px rgba(0,0,0,.14)}
+.cell.boom{background:var(--red)}
+.cell.wrong{background:#f0c6c0}
+.cell.cur{outline:3px solid var(--green);outline-offset:-3px}
+.n1{color:#1565c0}.n2{color:#2e7d32}.n3{color:#d32f2f}.n4{color:#1a237e}
+.n5{color:#7b1f2b}.n6{color:#00838f}.n7{color:#111}.n8{color:#616161}
+@keyframes pop{from{transform:scale(.8);opacity:.35}to{transform:none;opacity:1}}
+.pop{animation:pop .14s ease-out}
+@media (prefers-reduced-motion:reduce){.pop{animation:none}}
+
+.modebar{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:0 10px calc(10px + env(safe-area-inset-bottom));padding:5px;background:var(--panel);border-radius:16px}
+.mode{min-height:56px;border-radius:12px;background:transparent;color:var(--muted);font-weight:700;font-size:16px;
+  display:flex;align-items:center;justify-content:center;gap:8px;transition:background .12s,color .12s}
+.mode .ico{width:22px;height:22px}
+.mode[aria-pressed="true"]{background:var(--green);color:#12261b;box-shadow:0 0 0 2px rgba(107,185,141,.35)}
+
+.overlay{position:fixed;inset:0;z-index:10;background:rgba(10,12,14,.62);display:flex;align-items:center;justify-content:center;padding:16px;overflow:auto}
+.dialog{width:100%;max-width:420px;max-height:92vh;max-height:92dvh;overflow:auto;background:#faf6ea;color:#23262a;border-radius:18px;padding:20px;box-shadow:0 10px 40px rgba(0,0,0,.45)}
+.dialog h2{margin:0 0 10px;font-size:20px;line-height:1.25}
+.dialog p{margin:0 0 10px;font-size:16px;line-height:1.4}
+.dialog .sub{font-size:14px;color:#555b61}
+.dialog .good{color:#2f7a54;font-weight:700}
+.dialog dl{margin:0 0 12px;display:grid;grid-template-columns:auto 1fr;gap:4px 14px;font-size:15px}
+.dialog dt{color:#555b61}.dialog dd{margin:0;font-weight:700;text-align:right}
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.dbtn{flex:1 1 40%;min-height:50px;border-radius:12px;font-weight:700;font-size:16px;padding:0 14px;background:#e4dfce;color:#23262a}
+.dbtn.primary{background:var(--green-d);color:#fff}
+.dbtn.wide{flex-basis:100%}
+.sec{margin:16px 0 8px;font-size:13px;letter-spacing:.05em;text-transform:uppercase;color:#555b61}
+.dlist{display:flex;flex-direction:column;gap:6px}
+.dcard{display:flex;align-items:center;gap:12px;text-align:left;min-height:54px;padding:8px 12px;border-radius:12px;background:#ece7d6;border:2px solid transparent;color:#23262a}
+.dcard[aria-checked="true"]{border-color:var(--green-d);background:#dcebdf}
+.badge{width:30px;height:30px;border-radius:50%;background:#33373c;color:#fff;font-weight:700;display:flex;align-items:center;justify-content:center;flex:none}
+.dcard[aria-checked="true"] .badge{background:var(--green-d)}
+.dn{display:flex;flex-direction:column}.dn b{font-size:16px}.dn small{font-size:13px;color:#555b61}
+.switch{width:100%;display:flex;align-items:center;justify-content:space-between;min-height:50px;padding:8px 12px;border-radius:12px;background:#ece7d6;font-size:16px;font-weight:600;color:#23262a}
+.sw{width:46px;height:26px;border-radius:13px;background:#9a9fa5;position:relative;transition:background .15s;flex:none}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:transform .15s}
+.switch[aria-checked="true"] .sw{background:var(--green-d)}
+.switch[aria-checked="true"] .sw::after{transform:translateX(20px)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:6px 4px;text-align:right;border-bottom:1px solid #ddd7c4}
+th:first-child,td:first-child{text-align:left}
+th{font-size:12px;color:#555b61;font-weight:600}
+.note{font-size:13px;color:#555b61;margin:12px 0 0;line-height:1.4}
+.note.warn{color:#8a4b00}
+.home{display:flex;align-items:center;justify-content:center;width:44px;min-height:48px;flex:none;border-radius:12px;background:var(--panel);color:var(--text);font-size:28px;text-decoration:none}
+</style>
+</head>
+<body>
+<div id="app">
+  <header class="top">
+    <a class="home" href="../../index.html" aria-label="Zpět na seznam her">‹</a>
+    <button id="btnDiff" class="chip" type="button" aria-label="Nastavení a obtížnost">
+      <span class="chip-text"><b id="diffName"></b><small id="diffInfo"></small></span>
+      <span class="ico" data-ico="gear"></span>
+    </button>
+    <button id="btnNew" class="btn-new" type="button">Nová hra</button>
+  </header>
+  <section class="stats" aria-label="Stav hry">
+    <div class="stat"><span class="cap">Zbývá min</span><span class="val"><span class="ico" data-ico="mine"></span><b id="vMines">0</b></span></div>
+    <div class="stat"><span class="cap">Vlaječky</span><span class="val"><span class="ico" data-ico="flag"></span><b id="vFlags">0</b></span></div>
+    <div class="stat"><span class="cap">Čas</span><span class="val"><span class="ico" data-ico="clock"></span><b id="vTime">0:00</b></span></div>
+  </section>
+  <div id="hint" class="hint" role="status" aria-live="polite"></div>
+  <main id="boardWrap"><div id="board" tabindex="0" role="group" aria-label="Hrací plocha"></div></main>
+  <nav class="modebar" aria-label="Režim ovládání">
+    <button id="mReveal" class="mode" type="button" aria-pressed="true"><span class="ico" data-ico="reveal"></span>Odkrývání</button>
+    <button id="mFlag" class="mode" type="button" aria-pressed="false"><span class="ico" data-ico="flag"></span>Označování min</button>
+  </nav>
+</div>
+<noscript><p style="padding:20px;color:#fff">Hra potřebuje zapnutý JavaScript.</p></noscript>
+
+<script>
+"use strict";
+/* ====================================================================
+   HERNÍ LOGIKA (bez závislosti na DOM – dá se testovat samostatně)
+   ==================================================================== */
+const Engine=(function(){
+  const DIFFS=[
+    {id:1,name:"Velmi snadná",rows:7,cols:7,mines:7},
+    {id:2,name:"Snadná",rows:9,cols:9,mines:12},
+    {id:3,name:"Střední",rows:12,cols:12,mines:25},
+    {id:4,name:"Těžká",rows:16,cols:16,mines:45},
+    {id:5,name:"Velmi těžká",rows:20,cols:20,mines:75}
+  ];
+  const diffById=id=>DIFFS.find(d=>d.id===id)||null;
+
+  function create(id){
+    const d=diffById(id); if(!d) throw new Error("Neplatná obtížnost");
+    const n=d.rows*d.cols;
+    return {diff:d.id,rows:d.rows,cols:d.cols,mines:d.mines,n,
+      mine:new Uint8Array(n),adj:new Uint8Array(n),open:new Uint8Array(n),flag:new Uint8Array(n),
+      placed:false,status:"ready",openCount:0,flagCount:0,exploded:-1,winFlags:0,accMs:0,startedAt:null};
+  }
+  function neighbors(g,i){
+    const r=(i/g.cols)|0,c=i%g.cols,out=[];
+    for(let dr=-1;dr<=1;dr++)for(let dc=-1;dc<=1;dc++){
+      if(!dr&&!dc)continue;
+      const rr=r+dr,cc=c+dc;
+      if(rr>=0&&rr<g.rows&&cc>=0&&cc<g.cols)out.push(rr*g.cols+cc);
+    }
+    return out;
+  }
+  function computeAdj(g){
+    g.adj.fill(0);
+    for(let i=0;i<g.n;i++)if(g.mine[i])for(const nb of neighbors(g,i))g.adj[nb]++;
+  }
+  /* Miny se rozmísťují až po prvním odkrytí. Pokud je dost místa, je bez min
+     i celé okolí (3×3) prvního políčka. Výběr je rovnoměrně náhodný (Fisher–Yates). */
+  function placeMines(g,safe,rng){
+    const banned=new Set([safe,...neighbors(g,safe)]);
+    let cand=[];
+    for(let i=0;i<g.n;i++)if(!banned.has(i))cand.push(i);
+    if(cand.length<g.mines){cand=[];for(let i=0;i<g.n;i++)if(i!==safe)cand.push(i);}
+    g.mine.fill(0);
+    for(let k=0;k<g.mines;k++){
+      const j=k+Math.floor(rng()*(cand.length-k));
+      const t=cand[k];cand[k]=cand[j];cand[j]=t;
+      g.mine[cand[k]]=1;
+    }
+    computeAdj(g);g.placed=true;
+  }
+  function elapsedMs(g,now){return g.accMs+(g.startedAt!==null?now-g.startedAt:0);}
+  function pauseClock(g,now){if(g.startedAt!==null){g.accMs+=now-g.startedAt;g.startedAt=null;}}
+  function resumeClock(g,now){if(g.status==="playing"&&g.startedAt===null)g.startedAt=now;}
+
+  function reveal(g,i,now,rng){
+    const res={changed:[],started:false,result:"none"};
+    if(g.status==="won"||g.status==="lost"||!(i>=0&&i<g.n)||g.open[i]||g.flag[i])return res;
+    if(!g.placed){placeMines(g,i,rng||Math.random);g.status="playing";g.startedAt=now;res.started=true;}
+    if(g.mine[i]){
+      g.status="lost";g.exploded=i;pauseClock(g,now);res.result="lost";res.changed.push(i);return res;
+    }
+    // iterativní vyplňování (zásobník) – nezablokuje rozhraní ani na 20×20
+    const stack=[i];g.open[i]=1;g.openCount++;
+    while(stack.length){
+      const c=stack.pop();res.changed.push(c);
+      if(g.adj[c]===0)for(const nb of neighbors(g,c)){
+        if(!g.open[nb]&&!g.flag[nb]&&!g.mine[nb]){g.open[nb]=1;g.openCount++;stack.push(nb);}
+      }
+    }
+    if(g.openCount===g.n-g.mines){
+      g.winFlags=g.flagCount;
+      for(let k=0;k<g.n;k++)if(g.mine[k]&&!g.flag[k]){g.flag[k]=1;g.flagCount++;}
+      g.status="won";pauseClock(g,now);res.result="won";
+    }
+    return res;
+  }
+  function toggleFlag(g,i){
+    if(g.status==="won"||g.status==="lost"||!(i>=0&&i<g.n)||g.open[i])return false;
+    if(g.flag[i]){g.flag[i]=0;g.flagCount--;}else{g.flag[i]=1;g.flagCount++;}
+    return true;
+  }
+  const remaining=g=>g.mines-g.flagCount;
+  const inProgress=g=>g.status==="playing"||(g.status==="ready"&&g.flagCount>0);
+  function cellView(g,i){
+    if(g.open[i])return "n"+g.adj[i];
+    if(g.status==="lost"){
+      if(i===g.exploded)return "boom";
+      if(g.mine[i])return g.flag[i]?"flag":"mine";
+      return g.flag[i]?"wrong":"hidden";
+    }
+    return g.flag[i]?"flag":"hidden";
+  }
+  function serialize(g,now){
+    const mineIdx=[];let cells="";
+    for(let i=0;i<g.n;i++){
+      if(g.mine[i])mineIdx.push(i);
+      cells+=g.open[i]?"1":g.flag[i]?"2":"0";
+    }
+    return {v:1,diff:g.diff,rows:g.rows,cols:g.cols,mines:g.mines,status:g.status,
+      elapsedMs:Math.round(elapsedMs(g,now)),exploded:g.exploded,mineIdx,cells};
+  }
+  function deserialize(o){
+    try{
+      if(!o||o.v!==1)return null;
+      const d=diffById(o.diff);
+      if(!d||o.rows!==d.rows||o.cols!==d.cols||o.mines!==d.mines)return null;
+      if(o.status!=="playing"&&o.status!=="won"&&o.status!=="lost")return null;
+      const g=create(d.id),n=g.n;
+      if(typeof o.cells!=="string"||o.cells.length!==n||!/^[012]+$/.test(o.cells))return null;
+      if(!Array.isArray(o.mineIdx)||o.mineIdx.length!==d.mines)return null;
+      for(const m of o.mineIdx){if(!Number.isInteger(m)||m<0||m>=n||g.mine[m])return null;g.mine[m]=1;}
+      if(!Number.isFinite(o.elapsedMs)||o.elapsedMs<0)return null;
+      for(let i=0;i<n;i++){
+        const ch=o.cells[i];
+        if(ch==="1"){if(g.mine[i])return null;g.open[i]=1;g.openCount++;}
+        else if(ch==="2"){g.flag[i]=1;g.flagCount++;}
+      }
+      computeAdj(g);g.placed=true;g.status=o.status;g.accMs=o.elapsedMs;g.startedAt=null;
+      if(o.status==="lost"){if(!Number.isInteger(o.exploded)||!g.mine[o.exploded])return null;g.exploded=o.exploded;}
+      if(o.status==="playing"&&g.openCount>=n-d.mines)return null;
+      return g;
+    }catch(e){return null;}
+  }
+  return {DIFFS,diffById,create,neighbors,placeMines,reveal,toggleFlag,remaining,inProgress,cellView,
+    elapsedMs,pauseClock,resumeClock,serialize,deserialize};
+})();
+
+/* ====================================================================
+   LOKÁLNÍ ÚLOŽIŠTĚ: localStorage -> window.name -> paměť
+   ==================================================================== */
+const Store=(function(){
+  const P="hledani-min:v1:";let mode="memory",be=null;const mem={};
+  function readName(){try{const o=JSON.parse(window.name);if(o&&o.__hm===1&&o.d)return o.d;}catch(e){}return null;}
+  function init(){
+    try{
+      const ls=window.localStorage,k=P+"test";ls.setItem(k,"1");
+      if(ls.getItem(k)!=="1")throw 0;ls.removeItem(k);
+      be={get:k=>ls.getItem(P+k),set:(k,v)=>ls.setItem(P+k,v),remove:k=>ls.removeItem(P+k)};mode="local";return;
+    }catch(e){}
+    try{
+      const w={get:k=>(readName()||{})[k]??null,
+        set:(k,v)=>{const d=readName()||{};d[k]=v;window.name=JSON.stringify({__hm:1,d});},
+        remove:k=>{const d=readName()||{};delete d[k];window.name=JSON.stringify({__hm:1,d});}};
+      w.set("test","1");if(w.get("test")!=="1")throw 0;w.remove("test");be=w;mode="session";return;
+    }catch(e){}
+    be={get:k=>mem[k]??null,set:(k,v)=>{mem[k]=v;},remove:k=>{delete mem[k];}};mode="memory";
+  }
+  return {init,mode:()=>mode,
+    get(k){try{const s=be.get(k);return s?JSON.parse(s):null;}catch(e){return null;}},
+    set(k,v){try{be.set(k,JSON.stringify(v));return true;}catch(e){return false;}},
+    remove(k){try{be.remove(k);}catch(e){}}};
+})();
+
+/* ====================================================================
+   ZVUKY (WebAudio, vytvoří se až po prvním klepnutí; lze vypnout)
+   ==================================================================== */
+const Sound={enabled:true,ctx:null,
+  ensure(){
+    if(!this.ctx){try{const AC=window.AudioContext||window.webkitAudioContext;if(AC)this.ctx=new AC();}catch(e){}}
+    if(this.ctx&&this.ctx.state==="suspended")this.ctx.resume().catch(()=>{});
+    return this.ctx;
+  },
+  tone(f,dur,type,vol,delay,f2){
+    const c=this.ctx;if(!c)return;
+    const t=c.currentTime+(delay||0),o=c.createOscillator(),g=c.createGain();
+    o.type=type;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+dur);
+    g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+    o.connect(g);g.connect(c.destination);o.start(t);o.stop(t+dur+.02);
+  },
+  play(name){
+    if(!this.enabled||!this.ensure())return;
+    try{
+      if(name==="reveal")this.tone(520,.07,"sine",.07);
+      else if(name==="flag")this.tone(760,.09,"triangle",.09,0,500);
+      else if(name==="won")[523,659,784,1047].forEach((f,i)=>this.tone(f,.22,"sine",.09,i*.11));
+      else if(name==="lost")this.tone(200,.45,"sawtooth",.07,0,70);
+    }catch(e){}
+  }};
+
+/* ====================================================================
+   UŽIVATELSKÉ ROZHRANÍ
+   ==================================================================== */
+const $=s=>document.querySelector(s);
+const el=(t,c,txt)=>{const e=document.createElement(t);if(c)e.className=c;if(txt!=null)e.textContent=txt;return e;};
+const ICONS={
+  flag:'<svg viewBox="0 0 24 24"><path d="M7 3v18" stroke="#2b2f33" stroke-width="2.2" stroke-linecap="round"/><path d="M7.5 4.5 19 9.5l-11.5 5z" fill="#d9372b"/><path d="M4.5 21h6" stroke="#2b2f33" stroke-width="2.2" stroke-linecap="round"/></svg>',
+  mine:'<svg viewBox="0 0 24 24"><g stroke="#23262a" stroke-width="2" stroke-linecap="round"><path d="M12 2.5v19M2.5 12h19M5.3 5.3l13.4 13.4M18.7 5.3 5.3 18.7"/></g><circle cx="12" cy="12" r="6.2" fill="#23262a"/><circle cx="10" cy="10" r="1.7" fill="#fff" opacity=".85"/></svg>',
+  cross:'<svg viewBox="0 0 24 24" style="position:absolute;inset:0;width:100%;height:100%"><path d="M4 4l16 16M20 4 4 20" stroke="#c4221a" stroke-width="2.6" stroke-linecap="round"/></svg>',
+  clock:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
+  gear:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/></svg>',
+  reveal:'<svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3.5" fill="currentColor" opacity=".25" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="2.6" fill="currentColor"/></svg>'
+};
+document.querySelectorAll("[data-ico]").forEach(n=>{n.innerHTML=ICONS[n.dataset.ico];});
+
+const MIN_CELL=30,MAX_CELL=56,GAP=2,DEBOUNCE_MS=250;
+let nowFn=()=>performance.now(),rng=Math.random;
+let settings={diff:1,sound:true},stats=null,game=null,mode="reveal";
+let cellEls=[],sigs=[],cursor=0,kb=false,lastPtr="mouse",gameToken=0,lastTap={i:-1,t:-1e9};
+const overlays=[];
+const board=$("#board"),wrap=$("#boardWrap");
+
+/* ---------- uložená data ---------- */
+function emptyStats(){const by={};Engine.DIFFS.forEach(d=>{by[d.id]={played:0,won:0,best:null};});return {by,last:null};}
+function loadStats(){
+  const s=Store.get("stats"),e=emptyStats();
+  if(s&&s.by)for(const d of Engine.DIFFS){
+    const v=s.by[d.id];
+    if(v&&Number.isFinite(v.played)&&Number.isFinite(v.won))e.by[d.id]={played:v.played,won:v.won,best:Number.isFinite(v.best)?v.best:null};
+  }
+  if(s&&s.last&&Number.isFinite(s.last.ms)&&Engine.diffById(s.last.diff))e.last=s.last;
+  return e;
+}
+function loadSettings(){
+  const s=Store.get("settings");
+  if(s&&Engine.diffById(s.diff))settings.diff=s.diff;
+  if(s&&typeof s.sound==="boolean")settings.sound=s.sound;
+  Sound.enabled=settings.sound;
+}
+const saveSettings=()=>Store.set("settings",settings);
+function saveGame(){if(game.status==="playing")Store.set("game",Engine.serialize(game,nowFn()));}
+
+/* ---------- pomocné ---------- */
+function fmt(ms){const s=Math.floor(ms/1000);return Math.floor(s/60)+":"+String(s%60).padStart(2,"0");}
+function diffTitle(d){return d.id+" – "+d.name;}
+function diffInfo(d){return d.rows+" × "+d.cols+" · min: "+d.mines;}
+
+/* ---------- plocha ---------- */
+function buildBoard(){
+  board.textContent="";cellEls=[];sigs=[];
+  board.style.setProperty("--cols",game.cols);
+  const frag=document.createDocumentFragment();
+  for(let i=0;i<game.n;i++){
+    const c=el("div","cell hid");c.dataset.i=i;c.setAttribute("role","button");
+    frag.appendChild(c);cellEls.push(c);sigs.push("");
+  }
+  board.appendChild(frag);
+  sizeBoard();render(false);
+}
+function sizeBoard(){
+  if(!game)return;
+  const cs=getComputedStyle(wrap);
+  const aw=wrap.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight)-12;
+  const ah=wrap.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom)-12;
+  const w=Math.floor((aw-(game.cols-1)*GAP)/game.cols),h=Math.floor((ah-(game.rows-1)*GAP)/game.rows);
+  board.style.setProperty("--cs",Math.max(MIN_CELL,Math.min(MAX_CELL,w,h))+"px");
+  updateHint();
+}
+const VIEW={
+  hidden:["hid",""],flag:["hid fl",ICONS.flag],wrong:["hid wrong",ICONS.flag+ICONS.cross],
+  mine:["open mine",ICONS.mine],boom:["open boom",ICONS.mine]
+};
+const LABEL={hidden:"skryté políčko",flag:"vlaječka",wrong:"chybná vlaječka",mine:"mina",boom:"mina, na kterou jsi klepl"};
+function render(animate){
+  for(let i=0;i<game.n;i++){
+    const v=Engine.cellView(game,i);
+    if(sigs[i]===v)continue;
+    const wasHidden=sigs[i]===""||sigs[i]==="hidden"||sigs[i]==="flag";
+    sigs[i]=v;
+    const e=cellEls[i];let cls,inner,label;
+    if(VIEW[v]){cls=VIEW[v][0];inner=VIEW[v][1];label=LABEL[v];}
+    else{const k=v.slice(1);cls="open"+(k!=="0"?" n"+k:"");inner=k!=="0"?k:"";label=k==="0"?"prázdné políčko":"číslo "+k;}
+    e.className="cell "+cls+(animate&&wasHidden&&v[0]==="n"?" pop":"");
+    e.innerHTML=inner;
+    e.setAttribute("aria-label","Řádek "+((i/game.cols|0)+1)+", sloupec "+(i%game.cols+1)+": "+label);
+  }
+  updateCursor();
+}
+function updateCursor(){
+  cellEls.forEach((e,i)=>e.classList.toggle("cur",kb&&i===cursor));
+}
+function updateHud(){
+  $("#vMines").textContent=Engine.remaining(game);
+  $("#vFlags").textContent=game.flagCount;
+  $("#vTime").textContent=fmt(Engine.elapsedMs(game,nowFn()));
+  const d=Engine.diffById(game.diff);
+  $("#diffName").textContent=diffTitle(d);$("#diffInfo").textContent=diffInfo(d);
+}
+function updateHint(){
+  const h=$("#hint");h.className="hint";
+  if(!game)return;
+  if(game.status==="won"){h.textContent="Gratulujeme! Vyhrál jsi!";h.classList.add("win");}
+  else if(game.status==="lost"){h.textContent="Bohužel, narazil jsi na minu. Zkus to znovu!";h.classList.add("lose");}
+  else if(game.status==="ready"){
+    const scroll=wrap.scrollWidth>wrap.clientWidth+1||wrap.scrollHeight>wrap.clientHeight+1;
+    h.textContent="Klepni na libovolné políčko a začni hru."+(scroll?" Plochu můžeš posouvat prstem.":"");
+  }
+  else h.textContent=mode==="reveal"?"Klepnutím odkrýváš políčka.":"Klepnutím dáš nebo sundáš vlaječku.";
+}
+function setMode(m){
+  mode=m;
+  $("#mReveal").setAttribute("aria-pressed",String(m==="reveal"));
+  $("#mFlag").setAttribute("aria-pressed",String(m==="flag"));
+  updateHint();
+}
+
+/* ---------- hodiny ---------- */
+function updateClock(){
+  const run=game.status==="playing"&&!document.hidden&&overlays.length===0;
+  if(run)Engine.resumeClock(game,nowFn());
+  else if(game.status==="playing")Engine.pauseClock(game,nowFn());
+}
+setInterval(()=>{if(game){const t=fmt(Engine.elapsedMs(game,nowFn())),v=$("#vTime");if(v.textContent!==t)v.textContent=t;}},250);
+
+/* ---------- akce hráče ---------- */
+function handleTap(i,how){
+  const t=nowFn();
+  if(lastTap.i===i&&t-lastTap.t<DEBOUNCE_MS)return;   // ochrana proti dvojitému klepnutí
+  lastTap={i,t};
+  if(game.status==="won"||game.status==="lost")return;
+  if(how==="flag"){
+    if(!Engine.toggleFlag(game,i))return;
+    Sound.play("flag");
+  }else{
+    const r=Engine.reveal(game,i,t,rng);
+    if(!r.changed.length)return;
+    if(r.result!=="lost")Sound.play("reveal");
+    if(r.result!=="none"){afterAction(true);finish(r.result);return;}
+  }
+  afterAction(true);
+}
+function afterAction(animate){
+  render(animate);updateHud();updateHint();updateClock();saveGame();
+}
+function finish(result){
+  const g=game,token=gameToken,ms=Engine.elapsedMs(g,nowFn());
+  const st=stats.by[g.diff];st.played++;let best=false;
+  if(result==="won"){
+    st.won++;if(st.best===null||ms<st.best){st.best=ms;best=true;}
+    stats.last={diff:g.diff,ms:Math.round(ms),flags:g.winFlags,at:Date.now()};
+  }
+  Store.set("stats",stats);Store.remove("game");
+  Sound.play(result);
+  setTimeout(()=>{if(token===gameToken)showResult(result,ms,best);},result==="won"?450:800);
+}
+
+/* ---------- dialogy ---------- */
+function openDialog(o){
+  const ov=el("div","overlay"),dlg=el("div","dialog");
+  dlg.setAttribute("role","dialog");dlg.setAttribute("aria-modal","true");
+  const h=el("h2",null,o.title);h.id="dlgTitle"+Date.now();dlg.setAttribute("aria-labelledby",h.id);
+  dlg.appendChild(h);if(o.body)dlg.appendChild(o.body);
+  const act=el("div","actions");dlg.appendChild(act);
+  const handle={ov,dismissible:o.dismissible!==false,onClose:o.onClose,prev:document.activeElement};
+  let first=null;
+  o.buttons.forEach(b=>{
+    const btn=el("button","dbtn "+(b.kind||"")+(b.wide?" wide":""),b.label);btn.type="button";
+    btn.addEventListener("click",()=>{closeDialog(handle);if(b.onClick)b.onClick();});
+    act.appendChild(btn);if(b.kind==="primary")first=btn;
+  });
+  ov.appendChild(dlg);
+  ov.addEventListener("click",e=>{if(e.target===ov&&handle.dismissible)closeDialog(handle);});
+  overlays.push(handle);document.body.appendChild(ov);
+  $("#app").inert=true;
+  if(game)updateClock();
+  (first||act.firstChild).focus();
+  return handle;
+}
+function closeDialog(h){
+  const k=overlays.indexOf(h);if(k<0)return;
+  overlays.splice(k,1);h.ov.remove();
+  $("#app").inert=overlays.length>0;
+  if(h.onClose)h.onClose();
+  if(!overlays.length&&h.prev&&h.prev.isConnected)try{h.prev.focus();}catch(e){}
+  updateClock();
+}
+function closeAll(){while(overlays.length)closeDialog(overlays[overlays.length-1]);}
+function para(t,c){return el("p",c,t);}
+
+function showResult(result,ms,best){
+  const d=Engine.diffById(game.diff),body=el("div");
+  if(result==="won"){
+    const dl=el("dl");
+    [["Čas",fmt(ms)],["Obtížnost",diffTitle(d)],["Použité vlaječky",String(game.winFlags)]].forEach(([a,b])=>{dl.appendChild(el("dt",null,a));dl.appendChild(el("dd",null,b));});
+    body.appendChild(dl);
+    if(best)body.appendChild(para("Nejlepší čas na této obtížnosti!","good"));
+  }else{
+    body.appendChild(para("Čas hry: "+fmt(ms)));
+    body.appendChild(para("Červená mina je ta, na kterou jsi klepl. Přeškrtnutá vlaječka byla na špatném místě.","sub"));
+  }
+  openDialog({title:result==="won"?"Gratulujeme! Vyhrál jsi!":"Bohužel, narazil jsi na minu. Zkus to znovu!",body,
+    buttons:[{label:"Nová hra",kind:"primary",wide:true,onClick:()=>requestNewGame()},
+             {label:"Obtížnost",onClick:openSettings},{label:"Prohlédnout plochu"}]});
+}
+function requestNewGame(diffId){
+  if(Engine.inProgress(game)){
+    openDialog({title:"Nová hra",body:para("Opravdu chceš ukončit aktuální hru a začít novou?"),
+      buttons:[{label:"Zrušit"},{label:"Nová hra",kind:"primary",onClick:()=>{closeAll();startNewGame(diffId);}}]});
+  }else{closeAll();startNewGame(diffId);}
+}
+function startNewGame(diffId){
+  gameToken++;
+  if(diffId&&Engine.diffById(diffId)){settings.diff=diffId;saveSettings();}
+  game=Engine.create(settings.diff);Store.remove("game");
+  lastTap={i:-1,t:-1e9};cursor=(game.n/2)|0;setMode("reveal");
+  buildBoard();updateHud();updateHint();updateClock();
+  wrap.scrollLeft=0;wrap.scrollTop=0;
+}
+function openSettings(){
+  let pending=settings.diff;
+  const body=el("div");
+  body.appendChild(el("h3","sec","Obtížnost"));
+  const list=el("div","dlist");list.setAttribute("role","radiogroup");body.appendChild(list);
+  const cards=Engine.DIFFS.map(d=>{
+    const b=el("button","dcard");b.type="button";b.setAttribute("role","radio");
+    b.innerHTML='<span class="badge">'+d.id+'</span><span class="dn"><b>'+d.id+' – '+d.name+'</b><small>'+diffInfo(d)+'</small></span>';
+    b.addEventListener("click",()=>{pending=d.id;paint();});list.appendChild(b);return b;
+  });
+  const paint=()=>cards.forEach((b,k)=>b.setAttribute("aria-checked",String(Engine.DIFFS[k].id===pending)));paint();
+  body.appendChild(el("h3","sec","Zvuk"));
+  const sw=el("button","switch");sw.type="button";sw.setAttribute("role","switch");
+  sw.innerHTML='<span>Zvukové efekty</span><span class="sw"></span>';
+  const paintSw=()=>sw.setAttribute("aria-checked",String(settings.sound));paintSw();
+  sw.addEventListener("click",()=>{settings.sound=!settings.sound;Sound.enabled=settings.sound;saveSettings();paintSw();Sound.play("flag");});
+  body.appendChild(sw);
+  body.appendChild(el("h3","sec","Statistiky"));
+  const tb=el("table");
+  tb.innerHTML="<tr><th>Obtížnost</th><th>Hry</th><th>Výhry</th><th>Nejlepší čas</th></tr>"+
+    Engine.DIFFS.map(d=>{const s=stats.by[d.id];return "<tr><td>"+d.id+" – "+d.name+"</td><td>"+s.played+"</td><td>"+s.won+"</td><td>"+(s.best===null?"–":fmt(s.best))+"</td></tr>";}).join("");
+  body.appendChild(tb);
+  if(stats.last){const L=stats.last;body.appendChild(para("Poslední výhra: "+fmt(L.ms)+", "+Engine.diffById(L.diff).name.toLowerCase()+", vlaječek: "+L.flags+".","note"));}
+  body.appendChild(para("Na počítači: šipky pohybují výběrem, Enter nebo mezerník provede akci podle zvoleného režimu, F dá vlaječku, pravé tlačítko myši také.","note"));
+  if(Store.mode()!=="local")body.appendChild(para(Store.mode()==="session"
+    ?"Tento prohlížeč neumožňuje trvalé ukládání. Hra se uloží jen do zavření stránky."
+    :"Tento prohlížeč neumožňuje ukládání. Hra se neuloží.","note warn"));
+  openDialog({title:"Nastavení",body,buttons:[{label:"Zavřít"},{label:"Nová hra",kind:"primary",onClick:()=>requestNewGame(pending)}]});
+}
+function offerContinue(saved){
+  const d=Engine.diffById(saved.diff),body=el("div");
+  body.appendChild(para("Máš rozehranou hru: "+diffTitle(d)+" ("+d.rows+" × "+d.cols+"), čas "+fmt(saved.accMs)+"."));
+  openDialog({title:"Pokračovat ve hře?",body,dismissible:false,buttons:[
+    {label:"Nová hra",onClick:()=>{Store.remove("game");}},
+    {label:"Pokračovat",kind:"primary",onClick:()=>{
+      gameToken++;game=saved;lastTap={i:-1,t:-1e9};cursor=(game.n/2)|0;setMode("reveal");
+      buildBoard();updateHud();updateHint();updateClock();
+    }}]});
+}
+
+/* ---------- události ---------- */
+board.addEventListener("pointerdown",e=>{lastPtr=e.pointerType||"mouse";if(kb){kb=false;updateCursor();}});
+board.addEventListener("click",e=>{               // click se po posouvání plochy nevyvolá
+  const c=e.target.closest(".cell");if(!c)return;
+  const i=+c.dataset.i;cursor=i;handleTap(i,mode);
+});
+board.addEventListener("contextmenu",e=>{          // pravé tlačítko myši = vlaječka; dlouhý stisk prstem nic nedělá
+  e.preventDefault();
+  if(lastPtr!=="mouse")return;
+  const c=e.target.closest(".cell");if(c)handleTap(+c.dataset.i,"flag");
+});
+board.addEventListener("keydown",e=>{
+  const k=e.key,R=game.rows,C=game.cols;let r=(cursor/C)|0,c=cursor%C,moved=true;
+  if(k==="ArrowUp")r=Math.max(0,r-1);else if(k==="ArrowDown")r=Math.min(R-1,r+1);
+  else if(k==="ArrowLeft")c=Math.max(0,c-1);else if(k==="ArrowRight")c=Math.min(C-1,c+1);
+  else moved=false;
+  if(moved){e.preventDefault();kb=true;cursor=r*C+c;updateCursor();cellEls[cursor].scrollIntoView({block:"nearest",inline:"nearest"});return;}
+  if(k==="Enter"||k===" "){e.preventDefault();kb=true;handleTap(cursor,mode);updateCursor();}
+  else if(k==="f"||k==="F"){e.preventDefault();kb=true;handleTap(cursor,"flag");updateCursor();}
+});
+document.addEventListener("keydown",e=>{
+  if(e.key==="Escape"&&overlays.length){const t=overlays[overlays.length-1];if(t.dismissible)closeDialog(t);return;}
+  if(overlays.length||e.ctrlKey||e.metaKey||e.altKey)return;
+  if(e.target.tagName==="BUTTON")return;
+  if(e.key==="n"||e.key==="N")requestNewGame();
+  else if(e.key==="m"||e.key==="M")setMode(mode==="reveal"?"flag":"reveal");
+});
+$("#mReveal").addEventListener("click",()=>setMode("reveal"));
+$("#mFlag").addEventListener("click",()=>setMode("flag"));
+$("#btnNew").addEventListener("click",()=>{Sound.ensure();requestNewGame();});
+$("#btnDiff").addEventListener("click",()=>{Sound.ensure();openSettings();});
+let rt=0;
+const onResize=()=>{clearTimeout(rt);rt=setTimeout(sizeBoard,80);};
+window.addEventListener("resize",onResize);window.addEventListener("orientationchange",onResize);
+document.addEventListener("visibilitychange",()=>{updateClock();if(document.hidden)saveGame();});
+window.addEventListener("pagehide",()=>{updateClock();saveGame();});
+
+/* ---------- start ---------- */
+Store.init();loadSettings();stats=loadStats();
+game=Engine.create(settings.diff);cursor=(game.n/2)|0;setMode("reveal");
+buildBoard();updateHud();updateHint();
+requestAnimationFrame(sizeBoard);
+{
+  const saved=Engine.deserialize(Store.get("game"));
+  if(saved&&saved.status==="playing")offerContinue(saved);else if(Store.get("game"))Store.remove("game");
+}
+window.HledaniMin={Engine,Store,Sound,
+  state:()=>({game,mode,settings,stats,overlays:overlays.length}),
+  setNow:f=>{nowFn=f;},setRng:f=>{rng=f;}};
+</script>
+</body>
+</html>

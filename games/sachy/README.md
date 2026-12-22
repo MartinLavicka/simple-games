@@ -10,6 +10,8 @@
 
 Aktualizuješ-li hru, nahraď celý `sachy.html` a neměň jeho název. Nedělej ani varianty typu `sachy-new.html` — duplicate se pak jen špatně maže z gitu.
 
+Partie a nastavení se ukládají pod předponu `sachy_`. Tu neměň, rozehraná partie by zmizela.
+
 ## Použitý engine
 
 - **Stockfish 18**, © T. Romstad, M. Costalba, J. Kiiski, G. Linscott a další přispěvatelé — <https://github.com/official-stockfish/Stockfish>
@@ -18,7 +20,14 @@ Aktualizuješ-li hru, nahraď celý `sachy.html` a neměň jeho název. Nedělej
 
 Tytéž údaje jsou i v hlavičce vloženého kódu přímo ve hře, ve skriptu `sf-js`. Obě práce jsou GPLv3.
 
-K GPLv3 patří i zdrojový kód sestavení, které je součástí díla — repozitář i verze jsou uvedené nahoře, konkrétní commit nebo release zůstává nezapsaný. Až budeš engine příště měnit, poznamenej ho sem.
+K GPLv3 patří i zdrojový kód sestavení, které je součástí díla. Vložený build o sobě ví jen tolik, že je to „Stockfish.js 18" — číslo release ani hash commitu v něm není, z WASM je k dohledání ještě překladač (Clang 15.0.0). Proto je tu aspoň otisk toho, co se reálně rozdává:
+
+| vložený blob | SHA‑256 dekódovaného obsahu |
+|---|---|
+| `sf-js` (loader) | `467fef8902f68df81007fa9e2ea748010e6709a0ed1adf110d320cd387752070` |
+| `sf-wasm` (engine) | `28eb156d9a816ea7e8d5e151d0d5363b43543c5d6eafd4894859ece301122ac0` |
+
+Otisk změníš spolu s blobem, přesně k tomu slouží. Odpovídající zdrojový kód ale nenahradí — to dlužíš dál a dokládáš ho odkazem na repozitář výš. Až budeš engine měnit, zapiš si sem aspoň release, ze kterého jsi čerpal.
 
 ## Licence
 
