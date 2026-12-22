@@ -30,8 +30,13 @@ ověřováno pro Chrome — na Androidu a na Windows. Jiné prohlížeče jsme n
 - První spuštění hry ještě potřebuje internet — service worker ji uloží do cache.
   Dál už běží bez sítě. Šachy si poprvé stahují engine, téměř 10 MB, takže první
   spuštění trvá znatelně déle než všechna další.
+- **Šachy se servírujou z cache** a do sítě se stáhnou znovu jen po změně verze.
+  Proto pozor: **měníš-li `games/sachy/sachy.html`, přepni v `sw.js` i `CACHE`**
+  (třeba na `sg-v2`). Bez toho by telefon hrál dál starou verzi hry, i když je na
+  webu nová. Ostatní hry výjimku nemají, ty se obnovují samy.
 - Změny na serveru se projeví při dalším otevření s připojením: stránky se vždycky
-  zkouší stáhnout nové, do staré cache se sahá až když síť není.
+  zkouší stáhnout nové, do staré cache se sahá až když síť není. Výjimka jsou šachy,
+  viz bod výš.
 
 Patří k tomu `sw.js` a `manifest.webmanifest` v kořeni a `.webmanifest` vedle každé hry.
 

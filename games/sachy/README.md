@@ -13,6 +13,8 @@ Po nainstalování a prvním spuštění hra běží i bez internetu. Poprvé se
 
 Aktualizuješ-li hru, nahraď celý `sachy.html` a neměň jeho název. Nedělej ani varianty typu `sachy-new.html` — duplicate se pak jen špatně maže z gitu.
 
+A přepni v `../../sw.js` verzi `CACHE`. Šachy se záměrně servírujou z cache telefonu (aby se těch téměř 10 MB stáhlo jednou, pokaždé), takže bez sáhnutí k verzi by zařízení hrálo dál starou hru.
+
 Partie a nastavení se ukládají pod předponu `sachy_`. Tu neměň, rozehraná partie by zmizela.
 
 ## Použitý engine
