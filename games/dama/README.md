@@ -40,14 +40,33 @@ Celá pravidla jsou i v herní nabídce (**Pravidla**), tady je podstatné:
 - Pět úrovní protivníka: 1 začátečník, 2 snadná, 3 střední, 4 těžká, 5 expert. Řídí se
   hloubkou, do jaké protivník počítá.
 
-## Ovládání
+## Ovládání myší a prstem
 
 - Poklep na kámen označí, kam může, dalšími poklepy zadáváš jednotlivá pole braní.
 - **Vrátit tah** zruší právě rozdělaný tah; opakované stisknutí vrací i celé tahy, a to
   vždycky zpátky na tvůj tah.
 - **Nápověda** zvýrazní tah, který bys měl udělat — kameny za tebe nedoplňuje.
 - **Historie** vypíše dosavadní tahy včetně označení polí a braní.
-- Myš a dotyk, klávesové ovládání hra nemá. Dialogová okna zavře `Esc`.
+
+### Klávesnicí
+
+| Klávesy | Provedou |
+|---|---|
+| šipky | posunou bílý rámeček po desce |
+| `Enter`, `mezerník` | vyberou pole pod rámečkem, jako bys na něj poklepal |
+| `n` | nová hra |
+| `v` | vrátit tah |
+| `p` | nápověda |
+| `o` | otočit desku |
+| `s` | nastavení |
+| `r` | pravidla |
+| `h` | historie tahů |
+| `Esc` | zavře otevřené okno |
+
+Rámeček se objeví po prvním stisku šipky a posouvá se podle toho, co zrovna vidíš,
+takže po otočení desky sedí jeho smysl pořád. Klávesy se nepouští, když je otevřené
+okno s nastavením nebo pravidly, aby ve výběrech šlo běžně listovat. Stejný přehled
+je i dole v Nastavení.
 
 ## Vlastnosti
 
@@ -57,3 +76,7 @@ Celá pravidla jsou i v herní nabídce (**Pravidla**), tady je podstatné:
 - Zvuky braní a tahu (vypnoutelné v Nastavení), hodiny partie.
 - Statistiky: hry, výhry, prohry a remízy zvlášť pro každou úroveň i pro režim dvou hráčů.
 - Rozehraná partie počká, dokud se nevrátíš.
+- Hodiny jedou jen když je hra na očích: skrytá karta, zamčený telefon nebo otevřené
+  okno je zastaví. Počítají se ze skutečných časových razítek, proto se po návratu
+  nepřipočtou vteřiny, kdy stránka zrovna neběžela.
+- Ukládá se po tahu a při odchodu ze stránky, ne každou pátou vteřinu.
