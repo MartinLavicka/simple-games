@@ -1,0 +1,14 @@
+{
+  "name": "Klasická dáma",
+  "short_name": "Dáma",
+  "description": "Česká dáma proti počítači i pro dva hráče, s nápovědou a historií tahů.",
+  "start_url": "./dama.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#14252a",
+  "theme_color": "#14252a",
+  "icons": [
+    { "src": "../../favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}

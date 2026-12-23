@@ -1,7 +1,7 @@
 {
   "name": "Jednoduché hry",
   "short_name": "Hry",
-  "description": "Hledání min, šachy a sudoku v prohlížeči. Po první návštěvě hratelné i bez internetu.",
+  "description": "Miny, šachy, sudoku a dáma v prohlížeči. Po první návštěvě hratelné i bez internetu.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
@@ -27,6 +27,12 @@
       "name": "Sudoku",
       "short_name": "Sudoku",
       "url": "./games/sudoku/sudoku.html",
+      "icons": [ { "src": "./favicon.svg", "sizes": "any", "type": "image/svg+xml" } ]
+    },
+    {
+      "name": "Dáma",
+      "short_name": "Dáma",
+      "url": "./games/dama/dama.html",
       "icons": [ { "src": "./favicon.svg", "sizes": "any", "type": "image/svg+xml" } ]
     }
   ]
