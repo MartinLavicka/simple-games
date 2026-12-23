@@ -35,8 +35,7 @@ lišta s ovládáním, a `env(safe-area-inset-bottom)` o ní neřekne nic — na
 odvozuje od výřezu displeje a bývá nula. Spolehlivě změřit ten překryv taky nejde,
 proto hra na nic nesází: **tlačítka režimů jsou posunutá nahoru pod statistiky**, kam
 lišta nedosáhne, a pod hrací plochou zbývá 48 px, aby se pod ni neschowała poslední
-řada políček. Velikost této mezery se přenastavá ve **Nastavení** (Automaticky, Nic,
-24, 48, 72 px); v prohlížeči se nic nepřidává, leda bys si to tam zvolil sám.
+řada políček. V prohlížeči a na ploše se žádná mezera nedělá.
 
 ## Vlastnosti
 

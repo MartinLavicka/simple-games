@@ -30,7 +30,7 @@ button:focus-visible{outline:3px solid var(--green);outline-offset:2px}
 
 #app{height:100vh;height:100dvh;max-width:900px;margin:0 auto;display:flex;flex-direction:column;
   padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left)}
-.top{display:flex;gap:8px;padding:10px 10px 6px}
+.top{display:flex;gap:8px;padding:10px 10px 0}
 .chip{flex:1;min-width:0;min-height:48px;display:flex;align-items:center;justify-content:space-between;gap:8px;
   background:var(--panel);border-radius:12px;padding:6px 12px;text-align:left}
 .chip-text{display:flex;flex-direction:column;min-width:0}
@@ -38,7 +38,7 @@ button:focus-visible{outline:3px solid var(--green);outline-offset:2px}
 .chip small{font-size:12px;color:var(--muted)}
 .chip .ico{color:var(--muted);width:22px;height:22px}
 .btn-new{min-height:48px;padding:0 18px;border-radius:12px;background:var(--cream);color:#26292d;font-weight:700;font-size:16px}
-.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:0 10px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:0 10px;margin-top:8px}
 .stat{background:var(--panel);border-radius:12px;padding:6px 10px;display:flex;flex-direction:column;gap:2px}
 .cap{font-size:11px;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
 .val{display:flex;align-items:center;gap:6px;font-size:22px;font-weight:700;font-variant-numeric:tabular-nums}
@@ -65,7 +65,7 @@ button:focus-visible{outline:3px solid var(--green);outline-offset:2px}
 .pop{animation:pop .14s ease-out}
 @media (prefers-reduced-motion:reduce){.pop{animation:none}}
 
-.modebar{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:2px 10px 0;padding:5px;background:var(--panel);border-radius:16px}
+.modebar{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:8px 10px 0;padding:5px;background:var(--panel);border-radius:16px}
 .mode{min-height:56px;border-radius:12px;background:transparent;color:var(--muted);font-weight:700;font-size:16px;
   display:flex;align-items:center;justify-content:center;gap:8px;transition:background .12s,color .12s}
 .mode .ico{width:22px;height:22px}
@@ -95,9 +95,6 @@ button:focus-visible{outline:3px solid var(--green);outline-offset:2px}
 .sw::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:transform .15s}
 .switch[aria-checked="true"] .sw{background:var(--green-d)}
 .switch[aria-checked="true"] .sw::after{transform:translateX(20px)}
-.seg{display:flex;gap:6px}
-.seg button{flex:1;min-height:46px;border-radius:12px;background:#ece7d6;color:#23262a;font-weight:600;border:2px solid transparent}
-.seg button[aria-checked="true"]{background:#dcebdf;border-color:var(--green-d)}
 table{width:100%;border-collapse:collapse;font-size:14px}
 th,td{padding:6px 4px;text-align:right;border-bottom:1px solid #ddd7c4}
 th:first-child,td:first-child{text-align:left}
@@ -327,7 +324,7 @@ document.querySelectorAll("[data-ico]").forEach(n=>{n.innerHTML=ICONS[n.dataset.
 
 const MIN_CELL=30,MAX_CELL=56,GAP=2,DEBOUNCE_MS=250;
 let nowFn=()=>performance.now(),rng=Math.random;
-let settings={diff:1,sound:true,navGap:"auto"},stats=null,game=null,mode="reveal";
+let settings={diff:1,sound:true},stats=null,game=null,mode="reveal";
 let cellEls=[],sigs=[],cursor=0,kb=false,lastPtr="mouse",gameToken=0,lastTap={i:-1,t:-1e9};
 const overlays=[];
 const board=$("#board"),wrap=$("#boardWrap");
@@ -347,7 +344,6 @@ function loadSettings(){
   const s=Store.get("settings");
   if(s&&Engine.diffById(s.diff))settings.diff=s.diff;
   if(s&&typeof s.sound==="boolean")settings.sound=s.sound;
-  if(s&&(s.navGap==="auto"||typeof s.navGap==="number"))settings.navGap=s.navGap;
   Sound.enabled=settings.sound;
 }
 const saveSettings=()=>Store.set("settings",settings);
@@ -546,17 +542,6 @@ function openSettings(){
   const paintSw=()=>sw.setAttribute("aria-checked",String(settings.sound));paintSw();
   sw.addEventListener("click",()=>{settings.sound=!settings.sound;Sound.enabled=settings.sound;saveSettings();paintSw();Sound.play("flag");});
   body.appendChild(sw);
-  body.appendChild(el("h3","sec","Spodní lišta telefonu"));
-  const volby=[["auto","Automaticky"],[0,"Nic"],[24,"Malá"],[48,"Střední"],[72,"Velká"]];
-  const seg=el("div","seg");seg.setAttribute("role","radiogroup");seg.setAttribute("aria-label","Mezera pod spodními tlačítky");
-  const sect=volby.map(([hod,nazev])=>{
-    const b=el("button","",nazev);b.type="button";b.setAttribute("role","radio");
-    b.addEventListener("click",()=>{settings.navGap=hod;saveSettings();paintSeg();reserveNavBar();sizeBoard();});
-    seg.appendChild(b);return b;
-  });
-  const paintSeg=()=>sect.forEach((b,k)=>b.setAttribute("aria-checked",String(volby[k][0]===settings.navGap)));
-  paintSeg();body.appendChild(seg);
-  body.appendChild(para("Vymezí místo dole pod hrací plochou, aby lišta s ovládáním telefonu nesáhla na poslední řadu políček. Tlačítka režimů jsou nahoře pod statistikami, takže je lišta nedosáhne. Automaticky se uplatní jen v nainstalované appce na Androidu.","note"));
   body.appendChild(el("h3","sec","Statistiky"));
   const tb=el("table");
   tb.innerHTML="<tr><th>Obtížnost</th><th>Hry</th><th>Výhry</th><th>Nejlepší čas</th></tr>"+
@@ -617,14 +602,12 @@ $("#btnDiff").addEventListener("click",()=>{Sound.ensure();openSettings();});
    Mezeru necháváme jen pod hrací plochu, aby pod lištou nezmizela poslední řada
    políček. Překryv se bohužel nedá spolehlivě změřit (porovnání screen.height s
    innerHeight ho na některých telefonech neodhalí, i když tam je), proto je v
-   samostatné appce na Androidu vždy 48 px a jinde nula; kdo má lištu jinou,
-   přenastaví ji v Nastavení. */
+   samostatné appce na Androidu vždy 48 px a jinde nula. */
 const NAV_BAR=48;
 function reserveNavBar(){
   const samostatne=matchMedia("(display-mode:standalone)").matches;
   const android=/android/i.test(navigator.userAgent);
-  const mezera=settings.navGap==="auto"?(samostatne&&android?NAV_BAR:0):+settings.navGap;
-  document.documentElement.style.setProperty("--navbar",mezera+"px");
+  document.documentElement.style.setProperty("--navbar",(samostatne&&android?NAV_BAR:0)+"px");
 }
 let rt=0;
 const onResize=()=>{clearTimeout(rt);rt=setTimeout(()=>{reserveNavBar();sizeBoard()},80);};
