@@ -28,6 +28,16 @@ Rozehraná hra i statistiky se ukládají pod předponu `hledani-min:v1:`. Tu ne
 - **Myš:** levé tlačítko provede akci režimu, pravé dá vlaječku.
 - **Klávesnice:** šipky, Enter nebo mezerník, F (vlaječka), M (režim), N (nová hra).
 
+### Nainstalováno v telefonu
+
+Chrome na Androidu natáhne nainstalovanou appku až ke spodní hraně displeje, kde leží
+lišta s ovládáním, a `env(safe-area-inset-bottom)` o ní neřekne nic — na Androidu se
+odvozuje od výřezu displeje a bývá nula. Hra si proto sama zvětší spodek o 48 px,
+aby tlačítka zůstala vidět. Kdyby to nesedělo, ve **Nastavení** je volba
+**Spodní lišta telefonu**: Automaticky, Nic, Malá (24 px), Střední (48 px), Velká
+(72 px). V prohlížeči se žádná mezera nedělá, tam se projeví jen volba, kterou si
+sám zvolíš.
+
 ## Vlastnosti
 
 - První odkryté políčko je vždy bezpečné.

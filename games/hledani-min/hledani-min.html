@@ -95,6 +95,9 @@ button:focus-visible{outline:3px solid var(--green);outline-offset:2px}
 .sw::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:transform .15s}
 .switch[aria-checked="true"] .sw{background:var(--green-d)}
 .switch[aria-checked="true"] .sw::after{transform:translateX(20px)}
+.seg{display:flex;gap:6px}
+.seg button{flex:1;min-height:46px;border-radius:12px;background:#ece7d6;color:#23262a;font-weight:600;border:2px solid transparent}
+.seg button[aria-checked="true"]{background:#dcebdf;border-color:var(--green-d)}
 table{width:100%;border-collapse:collapse;font-size:14px}
 th,td{padding:6px 4px;text-align:right;border-bottom:1px solid #ddd7c4}
 th:first-child,td:first-child{text-align:left}
@@ -324,7 +327,7 @@ document.querySelectorAll("[data-ico]").forEach(n=>{n.innerHTML=ICONS[n.dataset.
 
 const MIN_CELL=30,MAX_CELL=56,GAP=2,DEBOUNCE_MS=250;
 let nowFn=()=>performance.now(),rng=Math.random;
-let settings={diff:1,sound:true},stats=null,game=null,mode="reveal";
+let settings={diff:1,sound:true,navGap:"auto"},stats=null,game=null,mode="reveal";
 let cellEls=[],sigs=[],cursor=0,kb=false,lastPtr="mouse",gameToken=0,lastTap={i:-1,t:-1e9};
 const overlays=[];
 const board=$("#board"),wrap=$("#boardWrap");
@@ -344,6 +347,7 @@ function loadSettings(){
   const s=Store.get("settings");
   if(s&&Engine.diffById(s.diff))settings.diff=s.diff;
   if(s&&typeof s.sound==="boolean")settings.sound=s.sound;
+  if(s&&(s.navGap==="auto"||typeof s.navGap==="number"))settings.navGap=s.navGap;
   Sound.enabled=settings.sound;
 }
 const saveSettings=()=>Store.set("settings",settings);
@@ -542,6 +546,17 @@ function openSettings(){
   const paintSw=()=>sw.setAttribute("aria-checked",String(settings.sound));paintSw();
   sw.addEventListener("click",()=>{settings.sound=!settings.sound;Sound.enabled=settings.sound;saveSettings();paintSw();Sound.play("flag");});
   body.appendChild(sw);
+  body.appendChild(el("h3","sec","Spodní lišta telefonu"));
+  const volby=[["auto","Automaticky"],[0,"Nic"],[24,"Malá"],[48,"Střední"],[72,"Velká"]];
+  const seg=el("div","seg");seg.setAttribute("role","radiogroup");seg.setAttribute("aria-label","Mezera pod spodními tlačítky");
+  const sect=volby.map(([hod,nazev])=>{
+    const b=el("button","",nazev);b.type="button";b.setAttribute("role","radio");
+    b.addEventListener("click",()=>{settings.navGap=hod;saveSettings();paintSeg();reserveNavBar();sizeBoard();});
+    seg.appendChild(b);return b;
+  });
+  const paintSeg=()=>sect.forEach((b,k)=>b.setAttribute("aria-checked",String(volby[k][0]===settings.navGap)));
+  paintSeg();body.appendChild(seg);
+  body.appendChild(para("Vymezí místo pod spodními tlačítky, aby je nepřekryla lišta s ovládáním telefonu. Automaticky se uplatní jen v nainstalované appce na Androidu, v prohlížeči se nic nepřidává.","note"));
   body.appendChild(el("h3","sec","Statistiky"));
   const tb=el("table");
   tb.innerHTML="<tr><th>Obtížnost</th><th>Hry</th><th>Výhry</th><th>Nejlepší čas</th></tr>"+
@@ -597,21 +612,23 @@ $("#mFlag").addEventListener("click",()=>setMode("flag"));
 $("#btnNew").addEventListener("click",()=>{Sound.ensure();requestNewGame();});
 $("#btnDiff").addEventListener("click",()=>{Sound.ensure();openSettings();});
 /* Spodní lišta telefonu: Chrome na Androidu kreslí nainstalovanou appku až ke
-   spodní hraně displeje, takže lišta s tlačítky leží přes spodní řádek hry.
+   spodní hraně displeje, takže lišta s ovládáním leží přes spodní řádek hry.
    env(safe-area-inset-bottom) o ní nic neřekne — na Androidu se odvozuje od výřezu
-   displeje a bývá nula. Zjišťujeme to proto sami, a to podle toho, jestli pohled
-   sahá až na konec obrazovky. V obyčejném prohlížeči se tohle neděje, tam se
-   nic nepřidává. */
+   displeje a bývá nula. Překryv bohužel nejde spolehlivě změřit (porovnání
+   screen.height s innerHeight ho na některých telefonech neodhalí, i když tam je),
+   proto si o místě pro ni v samostatné appce na Androidu prostě řekneme. Kdo má
+   lištu jinou než typických 48 px, přenastaví ji v Nastavení. */
 const NAV_BAR=48;
 function reserveNavBar(){
   const samostatne=matchMedia("(display-mode:standalone)").matches;
-  const presahuje=screen.height-innerHeight<NAV_BAR;
   const android=/android/i.test(navigator.userAgent);
-  document.documentElement.style.setProperty("--navbar",(samostatne&&presahuje&&android?NAV_BAR:0)+"px");
+  const mezera=settings.navGap==="auto"?(samostatne&&android?NAV_BAR:0):+settings.navGap;
+  document.documentElement.style.setProperty("--navbar",mezera+"px");
 }
 let rt=0;
 const onResize=()=>{clearTimeout(rt);rt=setTimeout(()=>{reserveNavBar();sizeBoard()},80);};
 window.addEventListener("resize",onResize);window.addEventListener("orientationchange",onResize);
+window.addEventListener("load",reserveNavBar);   /* až teď bývá režim spuštění jistý */
 document.addEventListener("visibilitychange",()=>{updateClock();if(document.hidden)saveGame();});
 window.addEventListener("pagehide",()=>{updateClock();saveGame();});
 
