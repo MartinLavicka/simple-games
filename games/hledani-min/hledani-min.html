@@ -14,6 +14,8 @@
   --cream:#f3eddc; --text:#eceae2; --muted:#a9aeb3;
   --green:#6bb98d; --green-d:#2f7a54; --red:#e4574d;
   --cs:36px;
+  /* mezera za spodní lištu telefonu; nastavuje ji skript podle zjištěného překryvu */
+  --navbar:0px;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;margin:0}
@@ -63,13 +65,13 @@ button:focus-visible{outline:3px solid var(--green);outline-offset:2px}
 .pop{animation:pop .14s ease-out}
 @media (prefers-reduced-motion:reduce){.pop{animation:none}}
 
-.modebar{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:0 10px calc(10px + env(safe-area-inset-bottom));padding:5px;background:var(--panel);border-radius:16px}
+.modebar{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:0 10px calc(10px + max(env(safe-area-inset-bottom, 0px), var(--navbar, 0px)));padding:5px;background:var(--panel);border-radius:16px}
 .mode{min-height:56px;border-radius:12px;background:transparent;color:var(--muted);font-weight:700;font-size:16px;
   display:flex;align-items:center;justify-content:center;gap:8px;transition:background .12s,color .12s}
 .mode .ico{width:22px;height:22px}
 .mode[aria-pressed="true"]{background:var(--green);color:#12261b;box-shadow:0 0 0 2px rgba(107,185,141,.35)}
 
-.overlay{position:fixed;inset:0;z-index:10;background:rgba(10,12,14,.62);display:flex;align-items:center;justify-content:center;padding:16px;overflow:auto}
+.overlay{position:fixed;inset:0;z-index:10;background:rgba(10,12,14,.62);display:flex;align-items:center;justify-content:center;padding:16px 16px calc(16px + max(env(safe-area-inset-bottom, 0px), var(--navbar, 0px)));overflow:auto}
 .dialog{width:100%;max-width:420px;max-height:92vh;max-height:92dvh;overflow:auto;background:#faf6ea;color:#23262a;border-radius:18px;padding:20px;box-shadow:0 10px 40px rgba(0,0,0,.45)}
 .dialog h2{margin:0 0 10px;font-size:20px;line-height:1.25}
 .dialog p{margin:0 0 10px;font-size:16px;line-height:1.4}
@@ -594,8 +596,21 @@ $("#mReveal").addEventListener("click",()=>setMode("reveal"));
 $("#mFlag").addEventListener("click",()=>setMode("flag"));
 $("#btnNew").addEventListener("click",()=>{Sound.ensure();requestNewGame();});
 $("#btnDiff").addEventListener("click",()=>{Sound.ensure();openSettings();});
+/* Spodní lišta telefonu: Chrome na Androidu kreslí nainstalovanou appku až ke
+   spodní hraně displeje, takže lišta s tlačítky leží přes spodní řádek hry.
+   env(safe-area-inset-bottom) o ní nic neřekne — na Androidu se odvozuje od výřezu
+   displeje a bývá nula. Zjišťujeme to proto sami, a to podle toho, jestli pohled
+   sahá až na konec obrazovky. V obyčejném prohlížeči se tohle neděje, tam se
+   nic nepřidává. */
+const NAV_BAR=48;
+function reserveNavBar(){
+  const samostatne=matchMedia("(display-mode:standalone)").matches;
+  const presahuje=screen.height-innerHeight<NAV_BAR;
+  const android=/android/i.test(navigator.userAgent);
+  document.documentElement.style.setProperty("--navbar",(samostatne&&presahuje&&android?NAV_BAR:0)+"px");
+}
 let rt=0;
-const onResize=()=>{clearTimeout(rt);rt=setTimeout(sizeBoard,80);};
+const onResize=()=>{clearTimeout(rt);rt=setTimeout(()=>{reserveNavBar();sizeBoard()},80);};
 window.addEventListener("resize",onResize);window.addEventListener("orientationchange",onResize);
 document.addEventListener("visibilitychange",()=>{updateClock();if(document.hidden)saveGame();});
 window.addEventListener("pagehide",()=>{updateClock();saveGame();});
@@ -604,7 +619,7 @@ window.addEventListener("pagehide",()=>{updateClock();saveGame();});
 Store.init();loadSettings();stats=loadStats();
 game=Engine.create(settings.diff);cursor=(game.n/2)|0;setMode("reveal");
 buildBoard();updateHud();updateHint();
-requestAnimationFrame(sizeBoard);
+reserveNavBar();requestAnimationFrame(sizeBoard);
 {
   const saved=Engine.deserialize(Store.get("game"));
   if(saved&&saved.status==="playing")offerContinue(saved);else if(Store.get("game"))Store.remove("game");
