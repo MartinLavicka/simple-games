@@ -24,7 +24,7 @@ Rozehraná hra i statistiky se ukládají pod předponu `hledani-min:v1:`. Tu ne
 
 ## Ovládání
 
-- **Dotyk:** dole přepínáš mezi režimem *Odkrývání* a *Označování min*.
+- **Dotyk:** pod řádkem se statistikami přepínáš mezi režimem *Odkrývání* a *Označování min*.
 - **Myš:** levé tlačítko provede akci režimu, pravé dá vlaječku.
 - **Klávesnice:** šipky, Enter nebo mezerník, F (vlaječka), M (režim), N (nová hra).
 
@@ -32,11 +32,11 @@ Rozehraná hra i statistiky se ukládají pod předponu `hledani-min:v1:`. Tu ne
 
 Chrome na Androidu natáhne nainstalovanou appku až ke spodní hraně displeje, kde leží
 lišta s ovládáním, a `env(safe-area-inset-bottom)` o ní neřekne nic — na Androidu se
-odvozuje od výřezu displeje a bývá nula. Hra si proto sama zvětší spodek o 48 px,
-aby tlačítka zůstala vidět. Kdyby to nesedělo, ve **Nastavení** je volba
-**Spodní lišta telefonu**: Automaticky, Nic, Malá (24 px), Střední (48 px), Velká
-(72 px). V prohlížeči se žádná mezera nedělá, tam se projeví jen volba, kterou si
-sám zvolíš.
+odvozuje od výřezu displeje a bývá nula. Spolehlivě změřit ten překryv taky nejde,
+proto hra na nic nesází: **tlačítka režimů jsou posunutá nahoru pod statistiky**, kam
+lišta nedosáhne, a pod hrací plochou zbývá 48 px, aby se pod ni neschowała poslední
+řada políček. Velikost této mezery se přenastavá ve **Nastavení** (Automaticky, Nic,
+24, 48, 72 px); v prohlížeči se nic nepřidává, leda bys si to tam zvolil sám.
 
 ## Vlastnosti
 

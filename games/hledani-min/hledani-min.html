@@ -47,7 +47,7 @@ button:focus-visible{outline:3px solid var(--green);outline-offset:2px}
 .hint.win{color:var(--green);font-weight:700}
 .hint.lose{color:#f08a82;font-weight:700}
 
-#boardWrap{flex:1;min-height:0;overflow:auto;display:flex;padding:4px 8px 8px;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+#boardWrap{flex:1;min-height:0;overflow:auto;display:flex;padding:4px 8px calc(8px + max(env(safe-area-inset-bottom, 0px), var(--navbar, 0px)));overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
 #board{margin:auto;flex:none;display:grid;gap:2px;padding:6px;background:var(--line);border-radius:10px;
   grid-template-columns:repeat(var(--cols),var(--cs));grid-auto-rows:var(--cs);user-select:none;-webkit-user-select:none;
   -webkit-touch-callout:none}
@@ -65,7 +65,7 @@ button:focus-visible{outline:3px solid var(--green);outline-offset:2px}
 .pop{animation:pop .14s ease-out}
 @media (prefers-reduced-motion:reduce){.pop{animation:none}}
 
-.modebar{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:0 10px calc(10px + max(env(safe-area-inset-bottom, 0px), var(--navbar, 0px)));padding:5px;background:var(--panel);border-radius:16px}
+.modebar{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:2px 10px 0;padding:5px;background:var(--panel);border-radius:16px}
 .mode{min-height:56px;border-radius:12px;background:transparent;color:var(--muted);font-weight:700;font-size:16px;
   display:flex;align-items:center;justify-content:center;gap:8px;transition:background .12s,color .12s}
 .mode .ico{width:22px;height:22px}
@@ -122,12 +122,12 @@ th{font-size:12px;color:#555b61;font-weight:600}
     <div class="stat"><span class="cap">Vlaječky</span><span class="val"><span class="ico" data-ico="flag"></span><b id="vFlags">0</b></span></div>
     <div class="stat"><span class="cap">Čas</span><span class="val"><span class="ico" data-ico="clock"></span><b id="vTime">0:00</b></span></div>
   </section>
-  <div id="hint" class="hint" role="status" aria-live="polite"></div>
-  <main id="boardWrap"><div id="board" tabindex="0" role="group" aria-label="Hrací plocha"></div></main>
   <nav class="modebar" aria-label="Režim ovládání">
     <button id="mReveal" class="mode" type="button" aria-pressed="true"><span class="ico" data-ico="reveal"></span>Odkrývání</button>
     <button id="mFlag" class="mode" type="button" aria-pressed="false"><span class="ico" data-ico="flag"></span>Označování min</button>
   </nav>
+  <div id="hint" class="hint" role="status" aria-live="polite"></div>
+  <main id="boardWrap"><div id="board" tabindex="0" role="group" aria-label="Hrací plocha"></div></main>
 </div>
 <noscript><p style="padding:20px;color:#fff">Hra potřebuje zapnutý JavaScript.</p></noscript>
 
@@ -556,7 +556,7 @@ function openSettings(){
   });
   const paintSeg=()=>sect.forEach((b,k)=>b.setAttribute("aria-checked",String(volby[k][0]===settings.navGap)));
   paintSeg();body.appendChild(seg);
-  body.appendChild(para("Vymezí místo pod spodními tlačítky, aby je nepřekryla lišta s ovládáním telefonu. Automaticky se uplatní jen v nainstalované appce na Androidu, v prohlížeči se nic nepřidává.","note"));
+  body.appendChild(para("Vymezí místo dole pod hrací plochou, aby lišta s ovládáním telefonu nesáhla na poslední řadu políček. Tlačítka režimů jsou nahoře pod statistikami, takže je lišta nedosáhne. Automaticky se uplatní jen v nainstalované appce na Androidu.","note"));
   body.appendChild(el("h3","sec","Statistiky"));
   const tb=el("table");
   tb.innerHTML="<tr><th>Obtížnost</th><th>Hry</th><th>Výhry</th><th>Nejlepší čas</th></tr>"+
@@ -612,12 +612,13 @@ $("#mFlag").addEventListener("click",()=>setMode("flag"));
 $("#btnNew").addEventListener("click",()=>{Sound.ensure();requestNewGame();});
 $("#btnDiff").addEventListener("click",()=>{Sound.ensure();openSettings();});
 /* Spodní lišta telefonu: Chrome na Androidu kreslí nainstalovanou appku až ke
-   spodní hraně displeje, takže lišta s ovládáním leží přes spodní řádek hry.
-   env(safe-area-inset-bottom) o ní nic neřekne — na Androidu se odvozuje od výřezu
-   displeje a bývá nula. Překryv bohužel nejde spolehlivě změřit (porovnání
-   screen.height s innerHeight ho na některých telefonech neodhalí, i když tam je),
-   proto si o místě pro ni v samostatné appce na Androidu prostě řekneme. Kdo má
-   lištu jinou než typických 48 px, přenastaví ji v Nastavení. */
+   spodní hraně displeje, kde leží lišta s ovládáním. Tlačítka režimů proto nejsou
+   dole — jsou posunutá nahoru pod statistiky, takže je lišta nemůže zakrýt.
+   Mezeru necháváme jen pod hrací plochu, aby pod lištou nezmizela poslední řada
+   políček. Překryv se bohužel nedá spolehlivě změřit (porovnání screen.height s
+   innerHeight ho na některých telefonech neodhalí, i když tam je), proto je v
+   samostatné appce na Androidu vždy 48 px a jinde nula; kdo má lištu jinou,
+   přenastaví ji v Nastavení. */
 const NAV_BAR=48;
 function reserveNavBar(){
   const samostatne=matchMedia("(display-mode:standalone)").matches;
